@@ -53,15 +53,56 @@ test('download files exist and are linked from their pages', () => {
   }
 });
 
-test('sample bar bending schedules open cleanly in the BBS Analyzer', async () => {
-  for (const file of ['bbs-sample-en.xlsx', 'bbs-sample-ar.xlsx']) {
-    const wb = await X.open(fs.readFileSync(path.join(ROOT, 'assets/downloads', file)));
-    const s = await wb.readSheet(0);
-    const det = E.detectHeader(s.rows);
-    assert.ok(det, `${file}: header not detected`);
-    const r = E.analyze(s.rows, { headerRow: det.headerRow, mapping: det.mapping, units: det.units });
-    assert.equal(r.ok, true, file);
-    assert.equal(r.summary.totals.bars, 96 + 72 + 48 + 320 + 16 + 120 + 48 + 60 + 4, file);
-    assert.deepEqual(r.warnings.filter((w) => w.code === 'weightDiff'), [], `${file}: sheet weights differ from nominal`);
-  }
-});
+/* The bar lines of the sample, written out by hand: diameter (mm), cut length
+   (mm), total number of bars. Checked against what the Analyzer extracts. */
+const SAMPLE_LINES = [
+  [16, 2350, 96], [16, 1850, 72], [20, 3150, 48], [10, 1480, 320], [16, 6450, 16],
+  [12, 1950, 120], [12, 5850, 48], [12, 2875, 60], [25, 12000, 4],
+];
+const DISCLAIMER = {
+  'bbs-sample-en.xlsx': 'Educational example only. Not an approved Bar Bending Schedule for construction execution.',
+  'bbs-sample-ar.xlsx': 'مثال تعليمي فقط، وليس جدول تفريد معتمداً للتنفيذ الإنشائي.',
+};
+
+async function analyzeSample(file) {
+  const wb = await X.open(fs.readFileSync(path.join(ROOT, 'assets/downloads', file)));
+  assert.deepEqual(wb.sheets, ['BBS'], file);
+  const s = await wb.readSheet(0);
+  const det = E.detectHeader(s.rows);
+  assert.ok(det, `${file}: header not detected`);
+  return { s, det, r: E.analyze(s.rows, { headerRow: det.headerRow, mapping: det.mapping, units: det.units }) };
+}
+
+for (const file of Object.keys(DISCLAIMER)) {
+  test(`${file}: opens in the BBS Analyzer with no issues and the right bar lines`, async () => {
+    const { r } = await analyzeSample(file);
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.issues, [], 'the Analyzer reports rows it cannot read');
+    assert.equal(r.excluded.rows, 0, 'rows excluded from the totals');
+    assert.equal(r.excluded.overStock.rows, 0, 'cut lengths over 12 m');
+    assert.deepEqual(r.warnings.map((w) => w.code), ['multiGrade'], 'only the expected note: Gr60 and Gr80 together');
+    assert.equal(r.rows.length, SAMPLE_LINES.length);
+    r.rows.forEach((row, i) => {
+      const [d, len, qty] = SAMPLE_LINES[i];
+      assert.equal(row.diameter, d, `line ${i + 1} diameter`);
+      assert.equal(row.lengthMm, len, `line ${i + 1} cut length`);
+      assert.equal(row.qty, qty, `line ${i + 1} bars`);
+      const kg = 0.006165 * d * d * len / 1000 * qty;
+      assert.ok(Math.abs(row.weightKg - kg) < 1e-6, `line ${i + 1} weight ${row.weightKg} vs ${kg}`);
+      assert.deepEqual(row.warnings, [], `line ${i + 1}: sheet weight differs from nominal`);
+    });
+    assert.equal(r.summary.totals.bars, SAMPLE_LINES.reduce((a, x) => a + x[2], 0));
+  });
+
+  test(`${file}: title, disclaimer and formula sit above the header, never as bar lines`, async () => {
+    const { s, det, r } = await analyzeSample(file);
+    const text = (row) => (row || []).filter((v) => v !== null && v !== undefined && v !== '').join(' ');
+    const above = s.rows.slice(0, det.headerRow).map(text);
+    assert.ok(above.includes(DISCLAIMER[file]), 'disclaimer missing above the header');
+    assert.ok(above.some((t) => /0\.006165/.test(t)), 'formula note missing above the header');
+    const after = s.rows.slice(det.headerRow + 1).map(text).filter(Boolean);
+    assert.equal(after.length, SAMPLE_LINES.length, 'only bar lines may follow the header');
+    assert.ok(after.every((t) => !/0\.006165|Educational|تعليمي/.test(t)), 'a note row follows the header');
+    assert.ok(r.rows.every((row) => row.row > det.headerRow + 1), 'a line above the header was read as a bar line');
+  });
+}

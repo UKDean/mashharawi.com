@@ -12,7 +12,8 @@
 Needs Google Chrome (prints the PDF) and openpyxl (writes the .xlsx):
 
     python3 -m pip install openpyxl
-    python3 scripts/build_downloads.py
+    python3 scripts/build_downloads.py          # both
+    python3 scripts/build_downloads.py xlsx     # only the sample schedules
 """
 import math
 import os
@@ -145,10 +146,12 @@ BBS = [
 BBS_TEXT = {
     "en": ("Sample bar bending schedule · Villa, footings to slab (sample data) · open it in mashharawi.com/tools/bbs-analyzer/",
            ["Member", "Bar mark", "Dia (mm)", "Grade", "Shape code", "Cut length (mm)", "No. of members", "No. in each", "Total No.", "Weight (kg)"],
-           "Weight = 0.006165 × Dia² × Cut length ÷ 1000 × Total No. (nominal)"),
+           "Weight = 0.006165 × Dia² × Cut length ÷ 1000 × Total No. (nominal)",
+           "Educational example only. Not an approved Bar Bending Schedule for construction execution."),
     "ar": ("جدول تفريد مثال · فيلا، من القواعد إلى السقف (بيانات مثال) · افتحه في mashharawi.com/ar/tools/bbs-analyzer/",
            ["العنصر", "رقم السيخ", "القطر (مم)", "الدرجة", "كود الشكل", "طول القص (مم)", "عدد العناصر", "العدد في كل عنصر", "العدد الكلي", "الوزن (كجم)"],
-           "الوزن = 0.006165 × القطر² × طول القص ÷ 1000 × العدد الكلي (وزن اسمي)"),
+           "الوزن = 0.006165 × القطر² × طول القص ÷ 1000 × العدد الكلي (وزن اسمي)",
+           "مثال تعليمي فقط، وليس جدول تفريد معتمداً للتنفيذ الإنشائي."),
 }
 
 
@@ -158,39 +161,50 @@ def build_xlsx():
         from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
     except ImportError:
         sys.exit("openpyxl is missing: python3 -m pip install openpyxl")
-    for lang, (title, cols, note) in BBS_TEXT.items():
+    # Layout: the title, the disclaimer and the formula sit above the column
+    # headings, where the BBS Analyzer never reads bar lines (it starts after
+    # the header row). Nothing follows the last bar line, so every row the
+    # Analyzer reads is a real bar line.
+    head_row = 5
+    for lang, (title, cols, note, disclaimer) in BBS_TEXT.items():
         wb = Workbook()
         ws = wb.active
         ws.title = "BBS"
         ws.sheet_view.rightToLeft = lang == "ar"
         ws.append([title])
+        ws.append([disclaimer])
+        ws.append([note])
         ws.append([])
         ws.append(cols)
         for r in BBS:
             total = r[6] * r[7]
             ws.append(list(r) + [total, round(KG_PER_M(r[2]) * r[5] / 1000 * total, 2)])
-        ws.append([])
-        ws.append([note])
         ws["A1"].font = Font(bold=True, size=12)
-        for c in ws[3]:
+        ws["A2"].font = Font(bold=True, color="B00000")
+        ws["A3"].font = Font(italic=True, color="555555")
+        for c in ws[head_row]:
             c.font = Font(bold=True, color="FFFFFF")
             c.fill = PatternFill("solid", fgColor="0A0A0A")
             c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         thin = Side(style="thin", color="D0D0D0")
-        for row in ws.iter_rows(min_row=4, max_row=3 + len(BBS)):
+        for row in ws.iter_rows(min_row=head_row + 1, max_row=head_row + len(BBS)):
             for c in row:
                 c.alignment = Alignment(horizontal="center")
                 c.border = Border(bottom=thin)
         for i, w in enumerate([10, 10, 10, 9, 11, 15, 14, 14, 11, 12], 1):
             ws.column_dimensions[chr(64 + i)].width = w
-        ws.row_dimensions[3].height = 32
-        ws.freeze_panes = "A4"
+        ws.row_dimensions[head_row].height = 32
+        ws.freeze_panes = f"A{head_row + 1}"
         out = os.path.join(OUT, f"bbs-sample-{lang}.xlsx")
         wb.save(out)
         print("xlsx:", os.path.relpath(out, ROOT))
 
 
 if __name__ == "__main__":
+    # "pdf" or "xlsx" builds only that kind; no argument builds both.
+    what = sys.argv[1] if len(sys.argv) > 1 else "all"
     os.makedirs(OUT, exist_ok=True)
-    build_pdfs()
-    build_xlsx()
+    if what in ("all", "pdf"):
+        build_pdfs()
+    if what in ("all", "xlsx"):
+        build_xlsx()
