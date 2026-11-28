@@ -240,7 +240,7 @@ def shell(lang, d, title, desc, canon, body, head="", robots=None, fonts=None, o
     <a href="{'/ar/privacy/' if lang == 'ar' else '/privacy/'}">{'الخصوصية' if lang == 'ar' else 'Privacy'}</a>
   </div>
 </footer>
-<script src="/assets/site.js?v=20261015" defer></script>
+<script src="/assets/site.js?v=20261128" defer></script>
 </body>
 </html>
 """

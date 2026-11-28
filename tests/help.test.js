@@ -180,7 +180,7 @@ test('help pages are light: no scripts besides the site script, no tracking', ()
   for (const p of pages) {
     const h = read(p.url);
     const srcs = [...h.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-    assert.deepEqual(srcs, ['/assets/site.js?v=20261015'], p.url);
+    assert.deepEqual(srcs, ['/assets/site.js?v=20261128'], p.url);
     assert.doesNotMatch(h, /googletagmanager|gtag\(|analytics|facebook\.net|hotjar|clarity\.ms/i, p.url);
     assert.ok(Buffer.byteLength(h) < 60000, p.url + ' ' + Buffer.byteLength(h) + ' bytes');
   }
