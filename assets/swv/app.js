@@ -224,7 +224,7 @@
     if (!session.length) return;
     if (!window.confirm(T.confirmWa)) return;
     copy(function (ok) { say(ok ? T.copied : T.copyFail, !ok); });
-    window.open(WA, '_blank', 'noopener');
+    window.open(window.mwWaLink ? window.mwWaLink() : WA, '_blank', 'noopener');
   });
   $('sClear').addEventListener('click', function () { session = []; say(T.cleared); renderSession(); });
 

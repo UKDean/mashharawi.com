@@ -72,4 +72,22 @@
 
   var yr = document.getElementById('yr');
   if(yr) yr.textContent = new Date().getFullYear();
+
+  // WhatsApp: open Omar's chat with a first message that names the page the
+  // visitor came from, so every inquiry shows its source. No tracking script;
+  // the visitor sees the text and can change it before sending. The static
+  // links keep the WhatsApp Business link, which still works without script.
+  // Links added later (the floating quote button) are fixed on click.
+  var WA_NUM = '966500590063', WA_OLD = 'wa.me/message/D6ABM7QFWVSPB1';
+  var lang = (document.documentElement.getAttribute('lang') || 'en').slice(0, 2).toLowerCase();
+  window.mwWaLink = function(){
+    var p = location.pathname;
+    var t = lang === 'ar' ? 'السلام عليكم أستاذ عمر، أتواصل معك من موقعك.\nالصفحة: ' + p
+          : lang === 'zh' ? '您好，我通过您的网站联系您。\n页面：' + p
+          : 'Hello Omar, I am contacting you from your website.\nPage: ' + p;
+    return 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(t);
+  };
+  function waFix(a){ if(a && a.href && a.href.indexOf(WA_OLD) !== -1) a.href = window.mwWaLink(); }
+  document.querySelectorAll('a[href*="' + WA_OLD + '"]').forEach(waFix);
+  document.addEventListener('click', function(e){ waFix(e.target.closest && e.target.closest('a')); }, true);
 })();

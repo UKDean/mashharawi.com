@@ -464,7 +464,7 @@
     var b = this, label = b.textContent;
     try { navigator.clipboard.writeText(text).then(function () { b.textContent = T.copied; }, function () {}); } catch (e) { /* no clipboard */ }
     setTimeout(function () { b.textContent = label; }, 6000);
-    window.open(WA, '_blank', 'noopener');
+    window.open(window.mwWaLink ? window.mwWaLink() : WA, '_blank', 'noopener');
   });
 
   /* ---- lines sent from the BBS Analyzer ------------------------------------ */

@@ -1,6 +1,7 @@
 /* mashharawi.com, rebar quotation shortcuts.
    1. A floating WhatsApp button on the pages that include this file. It opens
-      Omar's WhatsApp Business link; his number is not published.
+      Omar's WhatsApp chat (see mwWaLink in site.js: the first message names
+      the page).
    2. On the rebar weight calculator, a button that copies the order the
       visitor built and opens the same WhatsApp chat, so the visitor can paste
       it. The page sends nothing itself. */
@@ -65,6 +66,6 @@
     try {
       navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
     } catch (e) { done(false); }
-    window.open(LINK, '_blank', 'noopener');
+    window.open(window.mwWaLink ? window.mwWaLink() : LINK, '_blank', 'noopener');
   });
 })();
