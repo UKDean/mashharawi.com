@@ -4,6 +4,23 @@ Personal website of Omar Mashharawi. Commercial and sales professional in the st
 
 Live site: https://mashharawi.com
 
+## Free tools on the site
+
+All run in the browser, with no sign-up, and keep nothing you enter. Each one is in English and Arabic; the ones marked 中文 also have a Chinese page.
+
+| Tool | What it does |
+|---|---|
+| [Rebar weight calculator](https://mashharawi.com/tools/rebar-weight/) ([العربية](https://mashharawi.com/ar/tools/rebar-weight/)) | Diameter to kg per metre, per bar and per tonne, and tonnes back to bars |
+| [Steel section weight](https://mashharawi.com/tools/steel-sections/) | 182 sizes of IPE, HEA, HEB, UPN, angles, bars and flats, plus pipe and tube |
+| [Rebar cutting optimizer](https://mashharawi.com/tools/cutting-optimizer/) · [中文](https://mashharawi.com/zh/rebar-cutting-optimizer/) | Cutting patterns from 12 m bars, waste, offcuts and tonnes to order |
+| [BBS Analyzer](https://mashharawi.com/tools/bbs-analyzer/) · [中文](https://mashharawi.com/zh/bbs-analyzer/) | Open a bar bending schedule from Excel or CSV: bars, length and weight by diameter |
+| [Steel weight verification](https://mashharawi.com/tools/steel-weight-verification/) · [中文](https://mashharawi.com/zh/steel-weight-verification/) | Weighed sample against nominal weight, in kg and % |
+| [Construction dictionary](https://mashharawi.com/tools/construction-dictionary/) · [中文](https://mashharawi.com/zh/tools/construction-dictionary/) | 189 site terms in English, Arabic and Chinese |
+| [Smart RFQ generator](https://mashharawi.com/tools/smart-rfq-generator/) · [中文](https://mashharawi.com/zh/tools/smart-rfq-generator/) | A clear request for quotation for reinforcing steel, to print or send |
+| [RebarPlan](https://mashharawi.com/tools/rebarplan/) | Desktop app (Windows and Mac): bar bending schedule and cutting plan in one program |
+
+Downloads: [rebar weight table PDF](https://mashharawi.com/assets/downloads/rebar-weight-table-en.pdf) ([العربية](https://mashharawi.com/assets/downloads/rebar-weight-table-ar.pdf)) and a [sample bar bending schedule (.xlsx)](https://mashharawi.com/assets/downloads/bbs-sample-en.xlsx).
+
 ## Stack
 
 Static site, no build step for the pages themselves. Hand-written HTML, a shared stylesheet and vanilla JavaScript in `assets/`, fonts from Google Fonts. English at the root, Arabic under `ar/`.

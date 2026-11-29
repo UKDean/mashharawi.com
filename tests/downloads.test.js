@@ -1,0 +1,108 @@
+/* Related tools and downloadable files.
+   - Every tool page ends with a "Related tools" block (scripts/related_tools.py)
+     of three rows that link real pages in the same language.
+   - The files in assets/downloads/ (scripts/build_downloads.py) exist, are
+     linked from the pages that offer them, and the sample bar bending
+     schedules open in the BBS Analyzer with no issues. */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const X = require('../assets/bbs/xlsx.js');
+const E = require('../assets/bbs/engine.js');
+
+const ROOT = path.join(__dirname, '..');
+const read = (url) => fs.readFileSync(path.join(ROOT, url, 'index.html'), 'utf8');
+
+const TOOL_PAGES = [
+  ...['rebar-weight', 'steel-sections', 'cutting-optimizer', 'bbs-analyzer', 'steel-weight-verification',
+    'construction-dictionary', 'smart-rfq-generator', 'rebarplan'].flatMap((s) => [`/tools/${s}/`, `/ar/tools/${s}/`]),
+  '/zh/rebar-cutting-optimizer/', '/zh/bbs-analyzer/', '/zh/steel-weight-verification/',
+  '/zh/tools/construction-dictionary/', '/zh/tools/smart-rfq-generator/',
+];
+
+test('every tool page ends with three related tools in its own language', () => {
+  for (const u of TOOL_PAGES) {
+    const h = read(u);
+    const m = h.match(/<!-- related-tools:start -->([\s\S]*?)<!-- related-tools:end -->\s*<\/main>/);
+    assert.ok(m, `${u}: no related tools block before </main>`);
+    const links = [...m[1].matchAll(/class="c-row" href="([^"]+)"/g)].map((x) => x[1]);
+    assert.equal(links.length, 3, `${u}: expected 3 related tools`);
+    assert.ok(!links.includes(u), `${u}: links to itself`);
+    const prefix = u.startsWith('/ar/') ? '/ar/' : u.startsWith('/zh/') ? '/zh/' : '/tools/';
+    for (const l of links) {
+      assert.ok(l.startsWith(prefix), `${u}: ${l} is in another language`);
+      assert.ok(fs.existsSync(path.join(ROOT, l, 'index.html')), `${u}: ${l} has no page`);
+    }
+  }
+});
+
+const FILES = {
+  'rebar-weight-table-ar.pdf': ['/writing/rebar-weight-table/', '/ar/tools/rebar-weight/'],
+  'rebar-weight-table-en.pdf': ['/writing/rebar-weight-table/', '/tools/rebar-weight/'],
+  'bbs-sample-en.xlsx': ['/tools/bbs-analyzer/', '/zh/bbs-analyzer/'],
+  'bbs-sample-ar.xlsx': ['/ar/tools/bbs-analyzer/'],
+};
+
+test('download files exist and are linked from their pages', () => {
+  for (const [file, pages] of Object.entries(FILES)) {
+    const buf = fs.readFileSync(path.join(ROOT, 'assets/downloads', file));
+    assert.equal(buf.subarray(0, 4).toString('latin1'), file.endsWith('.pdf') ? '%PDF' : 'PK\u0003\u0004', file);
+    for (const u of pages) assert.ok(read(u).includes(`/assets/downloads/${file}`), `${u} does not link ${file}`);
+  }
+});
+
+/* The bar lines of the sample, written out by hand: diameter (mm), cut length
+   (mm), total number of bars. Checked against what the Analyzer extracts. */
+const SAMPLE_LINES = [
+  [16, 2350, 96], [16, 1850, 72], [20, 3150, 48], [10, 1480, 320], [16, 6450, 16],
+  [12, 1950, 120], [12, 5850, 48], [12, 2875, 60], [25, 12000, 4],
+];
+const DISCLAIMER = {
+  'bbs-sample-en.xlsx': 'Educational example only. Not an approved Bar Bending Schedule for construction execution.',
+  'bbs-sample-ar.xlsx': 'مثال تعليمي فقط، وليس جدول تفريد معتمداً للتنفيذ الإنشائي.',
+};
+
+async function analyzeSample(file) {
+  const wb = await X.open(fs.readFileSync(path.join(ROOT, 'assets/downloads', file)));
+  assert.deepEqual(wb.sheets, ['BBS'], file);
+  const s = await wb.readSheet(0);
+  const det = E.detectHeader(s.rows);
+  assert.ok(det, `${file}: header not detected`);
+  return { s, det, r: E.analyze(s.rows, { headerRow: det.headerRow, mapping: det.mapping, units: det.units }) };
+}
+
+for (const file of Object.keys(DISCLAIMER)) {
+  test(`${file}: opens in the BBS Analyzer with no issues and the right bar lines`, async () => {
+    const { r } = await analyzeSample(file);
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.issues, [], 'the Analyzer reports rows it cannot read');
+    assert.equal(r.excluded.rows, 0, 'rows excluded from the totals');
+    assert.equal(r.excluded.overStock.rows, 0, 'cut lengths over 12 m');
+    assert.deepEqual(r.warnings.map((w) => w.code), ['multiGrade'], 'only the expected note: Gr60 and Gr80 together');
+    assert.equal(r.rows.length, SAMPLE_LINES.length);
+    r.rows.forEach((row, i) => {
+      const [d, len, qty] = SAMPLE_LINES[i];
+      assert.equal(row.diameter, d, `line ${i + 1} diameter`);
+      assert.equal(row.lengthMm, len, `line ${i + 1} cut length`);
+      assert.equal(row.qty, qty, `line ${i + 1} bars`);
+      const kg = 0.006165 * d * d * len / 1000 * qty;
+      assert.ok(Math.abs(row.weightKg - kg) < 1e-6, `line ${i + 1} weight ${row.weightKg} vs ${kg}`);
+      assert.deepEqual(row.warnings, [], `line ${i + 1}: sheet weight differs from nominal`);
+    });
+    assert.equal(r.summary.totals.bars, SAMPLE_LINES.reduce((a, x) => a + x[2], 0));
+  });
+
+  test(`${file}: title, disclaimer and formula sit above the header, never as bar lines`, async () => {
+    const { s, det, r } = await analyzeSample(file);
+    const text = (row) => (row || []).filter((v) => v !== null && v !== undefined && v !== '').join(' ');
+    const above = s.rows.slice(0, det.headerRow).map(text);
+    assert.ok(above.includes(DISCLAIMER[file]), 'disclaimer missing above the header');
+    assert.ok(above.some((t) => /0\.006165/.test(t)), 'formula note missing above the header');
+    const after = s.rows.slice(det.headerRow + 1).map(text).filter(Boolean);
+    assert.equal(after.length, SAMPLE_LINES.length, 'only bar lines may follow the header');
+    assert.ok(after.every((t) => !/0\.006165|Educational|تعليمي/.test(t)), 'a note row follows the header');
+    assert.ok(r.rows.every((row) => row.row > det.headerRow + 1), 'a line above the header was read as a bar line');
+  });
+}
