@@ -21,7 +21,7 @@ applies safe ones (rebuild notes, add missing llms.txt lines).
 
     python3 scripts/site_health.py
 """
-import json, os, re, sys, urllib.error, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,24 +38,35 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def fetch(url, ua=UA, follow=True):
-    """(status, final_url, body, location) without raising on HTTP errors."""
+def fetch(url, ua=UA, follow=True, tries=2):
+    """(status, final_url, body, location) without raising on HTTP errors.
+
+    Any HTTP answer (200, 404, 5xx, a redirect) is returned at once. Only a
+    request that gets no answer at all (timeout, reset, DNS) is tried again,
+    so one dropped connection between the runner and Cloudflare is not
+    reported as a broken page; if every try fails, status is 0 and body holds
+    the reason."""
     bust = ("&" if "?" in url else "?") + "cb=health"
     opener = urllib.request.build_opener() if follow else urllib.request.build_opener(NoRedirect)
     req = urllib.request.Request(url + bust, headers={"User-Agent": ua})
-    try:
-        with opener.open(req, timeout=30) as r:
-            return r.status, r.geturl().replace(bust, ""), r.read().decode("utf-8", "replace"), None
-    except urllib.error.HTTPError as e:
-        return e.code, url, "", e.headers.get("Location")
-    except Exception as e:  # network, TLS, timeout
-        return 0, url, str(e), None
+    for attempt in range(tries):
+        try:
+            with opener.open(req, timeout=30) as r:
+                return r.status, r.geturl().replace(bust, ""), r.read().decode("utf-8", "replace"), None
+        except urllib.error.HTTPError as e:
+            return e.code, url, "", e.headers.get("Location")
+        except Exception as e:  # network, TLS, timeout
+            err = f"{type(e).__name__}: {e}"
+            if attempt + 1 < tries:
+                time.sleep(3)
+    return 0, url, err, None
 
 
 def check_page(url):
     status, final, body, _ = fetch(url, follow=False)
     if status != 200:
-        problems.append(f"{url} answers {status} (should be 200 with no redirect)")
+        why = f" [{body}]" if status == 0 else ""
+        problems.append(f"{url} answers {status} (should be 200 with no redirect){why}")
         return
     canon = re.search(r'<link rel="canonical" href="([^"]+)"', body)
     if url.endswith((".xml", ".txt")):
@@ -68,9 +79,10 @@ def check_page(url):
         problems.append(f"{url} is marked noindex")
     for alt in re.findall(r'<link rel="alternate" hreflang="[^"]+" href="([^"]+)"', body):
         if alt != url:
-            s, *_ = fetch(alt, follow=False)
+            s, _, err, _ = fetch(alt, follow=False)
             if s != 200:
-                problems.append(f"{url} hreflang alternate {alt} answers {s}")
+                why = f" [{err}]" if s == 0 else ""
+                problems.append(f"{url} hreflang alternate {alt} answers {s}{why}")
     for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', body, re.S):
         try:
             json.loads(block)
