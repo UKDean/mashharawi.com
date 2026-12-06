@@ -20,3 +20,7 @@ research/seo-intelligence/
 
 # Python bytecode
 __pycache__/
+
+# Site search index: built at deploy time by scripts/build_search.mjs
+/pagefind/
+/node_modules/

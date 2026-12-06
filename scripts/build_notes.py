@@ -413,7 +413,7 @@ def index_page(notes):
         <p class="c-tool__lead">{intro}</p>
       </div>
 {listing}
-      <p class="note-back"><a href="/feed.xml">RSS feed</a> &middot; <a href="https://www.linkedin.com/in/mashharawi" target="_blank" rel="noopener me">LinkedIn</a></p>
+      <p class="note-back"><a href="/search/">Search</a> &middot; <a href="/feed.xml">RSS feed</a> &middot; <a href="https://www.linkedin.com/in/mashharawi" target="_blank" rel="noopener me">LinkedIn</a></p>
     </div>
   </section>"""
     fonts = F_AR if any(n["lang"] == "ar" for n in notes) else F_EN
@@ -447,7 +447,7 @@ def index_page_ar(notes):
       <ul class="note-list c-notes">
 {rows}
       </ul>
-      <p class="note-back"><a href="/feed.xml">RSS</a> &middot; <a href="https://www.linkedin.com/in/mashharawi" target="_blank" rel="noopener me">LinkedIn</a></p>
+      <p class="note-back"><a href="/ar/search/">البحث</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="https://www.linkedin.com/in/mashharawi" target="_blank" rel="noopener me">LinkedIn</a></p>
     </div>
   </section>"""
     return shell("ar", "rtl", "المقالات — عمر المشهراوي",
