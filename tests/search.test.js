@@ -26,6 +26,8 @@ test('the three search pages exist, stay out of the index and point to each othe
     assert.ok(h.includes('s.onerror'), `${url}: no fallback when the index is missing`);
     for (const fallback of HOME[lang]) assert.ok(h.includes(`href="${fallback}"`), `${url}: fallback lacks ${fallback}`);
     assert.ok(!h.includes('aria-current="page"'), `${url}: a menu item is marked current`);
+    // the index is built at deploy time, so no static tag may point into /pagefind/
+    assert.ok(!/(?:href|src)="\/pagefind\//.test(h), `${url}: static link into /pagefind/ (missing in the repo)`);
   }
 });
 

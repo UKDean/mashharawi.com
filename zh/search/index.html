@@ -41,7 +41,6 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=20261024">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261024">
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/cdn-cgi/*"}}]},"eagerness":"moderate"}]}</script>
-<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
 <style>
 .c-search{--pagefind-ui-scale:.9;--pagefind-ui-primary:var(--fg);--pagefind-ui-text:var(--fg);--pagefind-ui-background:transparent;--pagefind-ui-border:var(--c-line);--pagefind-ui-tag:var(--c-line);--pagefind-ui-border-width:1px;--pagefind-ui-border-radius:6px;--pagefind-ui-font:inherit;margin-top:clamp(20px,2.4vw,32px)}
 .c-search .pagefind-ui__search-input{color:var(--fg)}
@@ -100,6 +99,12 @@
 <script>
 (function () {
   var fb = document.getElementById('search-fallback');
+  // The index is built at deploy time (scripts/build_search.mjs), so its
+  // files are loaded from here rather than linked in the page head.
+  var css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = '/pagefind/pagefind-ui.css';
+  document.head.appendChild(css);
   var s = document.createElement('script');
   s.src = '/pagefind/pagefind-ui.js';
   s.onload = function () {
