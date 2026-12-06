@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Slab rebar calculator: tonnes of steel for a solid slab | Omar Mashharawi</title>
+<meta name="description" content="Estimate the reinforcing steel in a solid slab from its area, bar diameter and spacing, for bottom and top mesh, with 12 m bars per diameter. Free.">
+<meta name="author" content="Omar Mashharawi">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+
+<link rel="canonical" href="https://mashharawi.com/tools/slab-rebar/">
+<link rel="alternate" hreflang="en" href="https://mashharawi.com/tools/slab-rebar/">
+<link rel="alternate" hreflang="ar" href="https://mashharawi.com/ar/tools/slab-rebar/">
+<link rel="alternate" hreflang="x-default" href="https://mashharawi.com/tools/slab-rebar/">
+
+<meta name="theme-color" content="#0A0A0A">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mashharawi.com/tools/slab-rebar/">
+<meta property="og:title" content="Slab rebar calculator: tonnes of steel for a solid slab | Omar Mashharawi">
+<meta property="og:description" content="Estimate the reinforcing steel in a solid slab from its area, bar diameter and spacing, for bottom and top mesh, with 12 m bars per diameter. Free.">
+<meta property="og:site_name" content="mashharawi.com">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ar_SA">
+<meta property="og:image" content="https://mashharawi.com/og-brand.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="/assets/site.css?v=20261120b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200..500&display=swap">
+
+<link rel="icon" href="/favicon.ico?v=20261024" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261024">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261024">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261024">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261024">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=20261024">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261024">
+<!-- Only what the page itself states: a free browser tool, by the person the
+     site is about. No ratings, no install counts, nothing unverifiable. -->
+<!-- The same questions and answers that are visible on the page. -->
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/cdn-cgi/*"}}]},"eagerness":"moderate"}]}</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Slab rebar calculator",
+ "url": "https://mashharawi.com/tools/slab-rebar/",
+ "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "Any",
+ "inLanguage": "en",
+ "description": "Estimate the reinforcing steel in a solid slab from its area, bar diameter and spacing, for bottom and top mesh, with 12 m bars per diameter. Free.",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "SAR"
+ },
+ "author": {
+  "@type": "Person",
+  "name": "Omar Mashharawi",
+  "url": "https://mashharawi.com/"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://mashharawi.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Tools",
+   "item": "https://mashharawi.com/tools/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "Slab rebar calculator",
+   "item": "https://mashharawi.com/tools/slab-rebar/"
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "How much rebar does a 100 m² slab need?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "With 12 mm bars at 15 cm both ways: about 1.18 t for a bottom mesh only and 2.37 t for a bottom and a top mesh, before laps and offcuts. Most real slabs fall between the two, depending on the top steel in the drawing."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it include beams and columns?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. It covers the solid slab only. Beam and column steel is calculated separately, and in some drawings it comes close to the slab steel."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What allowance should I use for laps and offcuts?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "It depends on the details and the cut lengths. In the slab worked example it was about 10% over the net steel. The exact figure comes from the bar bending schedule and the cutting plan."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it work for ribbed (hordi) slabs?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. A ribbed slab has its steel in the ribs and in the topping mesh, so it is calculated from its details, not from the area."
+   }
+  }
+ ]
+}
+</script>
+<style>
+.s-mesh{border:0;padding:0;margin:clamp(18px,2.2vw,26px) 0 0}
+.s-check{flex-direction:row;align-items:center;gap:8px;align-self:end}
+.calc-field select{font:inherit;padding:10px 12px;border:1px solid var(--edge);background:transparent;color:inherit;border-radius:4px}
+.s-msg{margin-top:16px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="c-header">
+  <a class="c-header__name" href="/"><img class="c-header__mark" src="/assets/brand/mark-64.png" width="32" height="32" alt="">Omar Mashharawi</a>
+  <nav class="c-header__nav" aria-label="Main">
+    <a href="/#about">About</a>
+    <a href="/#experience">Experience</a>
+    <a href="/tools/">Tools</a>
+    <a href="/writing/">Writing</a>
+    <a href="/#contact">Contact</a>
+    <a href="/ar/tools/slab-rebar/" hreflang="ar" lang="ar" class="c-header__lang">العربية</a>
+    <a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" class="c-header__lang">中文</a>
+  </nav>
+  <button class="c-header__menu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<main id="main">
+  <section class="c-hero c-hero--full c-hero--short" aria-labelledby="calc-h">
+    <img class="c-hero__img" src="/assets/img/rebar-bundle-1600.webp" srcset="/assets/img/rebar-bundle-800.webp 800w, /assets/img/rebar-bundle-1600.webp 1600w, /assets/img/rebar-bundle-2560.webp 2560w" sizes="100vw" width="1600" height="893" alt="" fetchpriority="high" decoding="async">
+    <div class="c-hero__shade"></div>
+    <div class="c-hero__body">
+      <div class="c-hero__text">
+        <p class="c-label">Tools &middot; In the browser &middot; Free</p>
+        <h1 class="c-hero__title" id="calc-h">Slab rebar calculator.</h1>
+        <p class="c-hero__lead">How many tonnes of rebar does a slab need? Enter the area and the mesh from the drawing, bar diameter and spacing, and get the tonnage and the 12 m bars per diameter.</p>
+      </div>
+    </div>
+  </section>
+  <section id="calculator" class="sec c-after-hero">
+    <div class="wrap">
+      <div class="calc rise" id="slab">
+        <div class="calc-fields">
+          <label class="calc-field"><span>Slab area, m²</span><input id="sArea" type="number" min="1" max="100000" step="0.01" value="100" inputmode="decimal"></label>
+          <label class="calc-field"><span>or length, m</span><input id="sLen" type="number" min="0.1" step="0.01" inputmode="decimal"></label>
+          <label class="calc-field"><span>× width, m</span><input id="sWid" type="number" min="0.1" step="0.01" inputmode="decimal"></label>
+        </div>
+          <fieldset class="s-mesh">
+            <legend class="calc-lbl">Bottom mesh</legend>
+            <div class="calc-fields">
+              <label class="calc-field"><span>Diameter, mm</span><select id="sB1d"><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></label>
+              <label class="calc-field"><span>Bar spacing, cm</span><input id="sB1s" type="number" min="5" max="60" step="1" value="15" inputmode="numeric"></label>
+              <label class="calc-field s-check"><input id="sBsame" type="checkbox" checked> <span>Same diameter and spacing both ways</span></label>
+            </div>
+            <div class="calc-fields" id="sB2" hidden>
+              <label class="calc-field"><span>Second direction diameter, mm</span><select id="sB2d"><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></label>
+              <label class="calc-field"><span>Second direction spacing, cm</span><input id="sB2s" type="number" min="5" max="60" step="1" value="15" inputmode="numeric"></label>
+            </div>
+          </fieldset>
+        <fieldset class="s-mesh">
+          <legend class="calc-lbl">Top mesh</legend>
+          <div class="calc-fields">
+            <label class="calc-field"><span>Top mesh</span><select id="sTop"><option value="none" selected>No top mesh</option><option value="full">Full top mesh</option></select></label>
+          </div>
+          <div id="sTopRow" hidden>
+          <fieldset class="s-mesh">
+            
+            <div class="calc-fields">
+              <label class="calc-field"><span>Diameter, mm</span><select id="sT1d"><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></label>
+              <label class="calc-field"><span>Bar spacing, cm</span><input id="sT1s" type="number" min="5" max="60" step="1" value="15" inputmode="numeric"></label>
+              <label class="calc-field s-check"><input id="sTsame" type="checkbox" checked> <span>Same diameter and spacing both ways</span></label>
+            </div>
+            <div class="calc-fields" id="sT2" hidden>
+              <label class="calc-field"><span>Second direction diameter, mm</span><select id="sT2d"><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="25">25</option><option value="32">32</option></select></label>
+              <label class="calc-field"><span>Second direction spacing, cm</span><input id="sT2s" type="number" min="5" max="60" step="1" value="15" inputmode="numeric"></label>
+            </div>
+          </fieldset>
+          </div>
+        </fieldset>
+        <div class="calc-fields">
+          <label class="calc-field"><span>Allowance for laps, anchorage and offcuts, %</span><input id="sExtra" type="number" min="0" max="50" step="1" value="10" inputmode="numeric"></label>
+        </div>
+        <p class="calc-hint">In the slab worked example the order came to about 10% over the net steel. A bar bending schedule gives the exact figure.</p>
+        <p class="calc-hint s-msg" id="sMsg" role="alert" hidden></p>
+        <div id="sOut">
+          <dl class="calc-figs">
+            <div><dt>Steel per m²</dt><dd><b id="oKgm2">0</b><span dir="ltr">kg/m²</span></dd></div>
+            <div><dt>Net steel</dt><dd><b id="oNet">0</b><span>t</span></dd></div>
+            <div><dt>12 m bars</dt><dd><b id="oBars">0</b></dd></div>
+            <div class="calc-fig-key"><dt>Order with allowance</dt><dd><b id="oOrder">0</b><span>t</span></dd></div>
+          </dl>
+          <table class="calc-table">
+            <caption class="vh">Order per diameter, rounded up to whole 12 m bars</caption>
+            <thead><tr><th scope="col">Ø mm</th><th scope="col">Net length m</th><th scope="col">12 m bars</th><th scope="col">kg</th><th scope="col">t</th></tr></thead>
+            <tbody id="sRows"></tbody>
+            <tfoot><tr><th scope="row" colspan="2">Total</th><td class="num"><b id="tBars">0</b></td><td class="num"><b id="tKg">0</b></td><td class="num strong"><b id="tT">0</b></td></tr></tfoot>
+          </table>
+          <div class="q-actions" style="margin-top:18px">
+            <button type="button" class="calc-btn" id="sSend">Copy the estimate and send on WhatsApp</button>
+            <button type="button" class="calc-btn ghost calc-print" onclick="window.print()">Print / PDF</button>
+          </div>
+        </div>
+        <p class="calc-foot">Estimate for a solid slab: <span dir="ltr">kg/m² = (1 ÷ s) × m</span> per direction, with <span dir="ltr">m = 0.006165 × d²</span> kg/m as in the weight table. Beams, columns, chairs and extra top bars over supports are not included, and it does not apply to ribbed (hordi) slabs. For bar-by-bar quantities use a bar bending schedule.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="q-band" aria-labelledby="qb-h">
+    <div class="wrap">
+      <p class="q-eyebrow">Rebar supply · Al Rajhi Steel</p>
+      <h2 id="qb-h">Send this quantity for a quote.</h2>
+      <p>Send me the quantities you just calculated, the diameters, grade, tonnes and project city, and I will come back with a rebar quotation from Al Rajhi Steel, where I am a Section Head. The <b>Copy order &amp; open WhatsApp</b> button above copies the order for you.</p>
+      <ul class="q-facts">
+        <li>Sizes 10, 12, 14, 16, 18, 20, 25 and 32 mm &middot; 12 m bars</li><li>Grade 60 and Grade 80</li><li>Epoxy-coated rebar available</li><li>Mill test certificates (MTC) for the sizes and grade ordered</li><li>Cutting to specified lengths, subject to confirmation</li><li>Bending requirements confirmed before quotation</li><li>Supply after payment confirmation or LC approval, subject to company procedures, product availability and the agreed delivery schedule</li>
+      </ul>
+      <div class="q-actions">
+        <a class="q-btn q-btn--wa" href="https://wa.me/message/D6ABM7QFWVSPB1" target="_blank" rel="noopener">Send the quantities on WhatsApp</a>
+        <a class="q-btn q-btn--line" href="/rebar/">Supply details</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="how-h">How the calculator works.</h2>
+        <div class="lead"><p>For each direction of a mesh, the metres of bar per square metre are 1 ÷ spacing in metres. So 12 mm at 15 cm both ways is 2 × 6.67 = 13.33 m per m², × 0.888 kg/m = <b>11.84 kg per m²</b>. That is multiplied by the area, the allowance for laps and offcuts is added, and the order is rounded up to whole 12 m bars per diameter.</p><p>The same method and figures are in the note <a href="/writing/slab-tonnage-by-area/" hreflang="ar">slab tonnage by area</a> (in Arabic), with a bar-by-bar example in <a href="/writing/slab-rebar-quantity/" hreflang="ar">slab rebar quantity</a>. For exact quantities and a cutting plan with the least waste, use <a href="/tools/rebarplan/">RebarPlan</a>.</p></div>
+      </div>
+      <section class="faq rise" aria-labelledby="faq-h">
+        <h2 id="faq-h">Questions</h2>
+        <details>
+          <summary>How much rebar does a 100 m² slab need?</summary>
+          <p>With 12 mm bars at 15 cm both ways: about 1.18 t for a bottom mesh only and 2.37 t for a bottom and a top mesh, before laps and offcuts. Most real slabs fall between the two, depending on the top steel in the drawing.</p>
+        </details>
+        <details>
+          <summary>Does it include beams and columns?</summary>
+          <p>No. It covers the solid slab only. Beam and column steel is calculated separately, and in some drawings it comes close to the slab steel.</p>
+        </details>
+        <details>
+          <summary>What allowance should I use for laps and offcuts?</summary>
+          <p>It depends on the details and the cut lengths. In the slab worked example it was about 10% over the net steel. The exact figure comes from the bar bending schedule and the cutting plan.</p>
+        </details>
+        <details>
+          <summary>Does it work for ribbed (hordi) slabs?</summary>
+          <p>No. A ribbed slab has its steel in the ribs and in the topping mesh, so it is calculated from its details, not from the area.</p>
+        </details>
+      </section>
+    </div>
+  </section>
+
+<!-- related-tools:start -->
+  <section class="sec related-tools" aria-labelledby="rt-h">
+    <div class="wrap">
+      <h2 id="rt-h">Related tools</h2>
+      <p class="note-tools__sub">The next step after this one. They run in your browser too, with no sign-up.</p>
+      <div class="c-rows">
+        <a class="c-row" href="/tools/rebar-weight/">
+          <span class="c-row__num" aria-hidden="true">01</span>
+          <span><span class="c-label c-row__meta">In the browser</span><span class="c-row__title">Reinforcing steel weight</span>
+          <span class="c-row__desc">Diameter to kilos per metre, per bar and per tonne, and a tonnage back to a number of bars. Nominal weights, with a note on where the tolerance band sits.</span></span>
+          <span class="c-row__thumb"><img src="/assets/img/rebar-bundle-800.webp" width="800" height="447" alt="" loading="lazy" decoding="async"></span>
+        </a>
+        <a class="c-row" href="/tools/smart-rfq-generator/">
+          <span class="c-row__num" aria-hidden="true">02</span>
+          <span><span class="c-label c-row__meta">In the browser · New</span><span class="c-row__title">Smart RFQ generator</span>
+          <span class="c-row__desc">Prepare a request for quotation for reinforcing steel: products, diameters, grades and tonnes, with a summary and a printable RFQ to send yourself. No prices, nothing stored.</span></span>
+          <span class="c-row__thumb"><img src="/assets/img/stock/engineers-640w.webp" srcset="/assets/img/stock/engineers-320w.webp 320w, /assets/img/stock/engineers-480w.webp 480w, /assets/img/stock/engineers-640w.webp 640w, /assets/img/stock/engineers-800w.webp 800w, /assets/img/stock/engineers.webp 1400w" sizes="(max-width:760px) 84px, 168px" width="1400" height="933" alt="" loading="lazy" decoding="async"></span>
+        </a>
+        <a class="c-row" href="/tools/rebarplan/">
+          <span class="c-row__num" aria-hidden="true">03</span>
+          <span><span class="c-label c-row__meta">Desktop app · Windows and Mac</span><span class="c-row__title c-latin">RebarPlan</span>
+          <span class="c-row__desc">Bar bending schedule and cutting plan in one program: cut lengths to BS 8666 or ACI / SBC 304, weight per diameter, and the fewest 12&nbsp;m bars to cut the job from. Arabic, English and Chinese; free and open source.</span></span>
+          <span class="c-row__thumb"><img src="/assets/img/rebar-bending-800.webp" width="800" height="436" alt="" loading="lazy" decoding="async"></span>
+        </a>
+      </div>
+    </div>
+  </section>
+<!-- related-tools:end -->
+</main>
+
+<footer class="c-footer">
+  <div class="c-footer__quote">
+    <p>Notes on weights, tolerances and what ends up on the invoice.</p>
+    <a class="c-label" href="/writing/">All writing &rarr;</a>
+  </div>
+  <div class="c-footer__base">
+    <span>&copy; <span id="yr">2026</span> Omar Mashharawi</span>
+    <a href="mailto:info@mashharawi.com">info@mashharawi.com</a>
+    <a href="/about/">About</a>
+    <a href="/contact/">Contact</a>
+    <a href="/privacy/">Privacy</a>
+  </div>
+</footer>
+<script src="/assets/site.js?v=20261128" defer></script>
+<script src="/assets/quote.js?v=20261206" defer></script>
+<script src="/assets/slab/engine.js?v=20261206" defer></script>
+<script src="/assets/slab/app.js?v=20261206" defer></script>
+</body>
+</html>

@@ -63,4 +63,4 @@ image: /assets/img/notes/slab-rebar-quantity.jpg
 
 ## احسبها مباشرة
 
-لوزن أي كمية بأي قطر استخدم [حاسبة وزن حديد التسليح](/ar/tools/rebar-weight/). ولجدول تفريد كامل مع خطة قص، حمّل [RebarPlan](/ar/tools/rebarplan/) مجاناً لويندوز وماك.
+لتقدير طنّية سقف كامل من مساحته وشبكته استخدم [حاسبة حديد السقف](/ar/tools/slab-rebar/)، ولوزن أي كمية بأي قطر [حاسبة وزن حديد التسليح](/ar/tools/rebar-weight/). ولجدول تفريد كامل مع خطة قص، حمّل [RebarPlan](/ar/tools/rebarplan/) مجاناً لويندوز وماك.

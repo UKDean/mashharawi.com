@@ -32,6 +32,7 @@ PAIRS = [
     ("/tools/construction-dictionary/", "/ar/tools/construction-dictionary/", "0.8", "0.7"),
     ("/help/construction-dictionary/", "/ar/help/construction-dictionary/", "0.6", "0.5"),
     ("/tools/smart-rfq-generator/", "/ar/tools/smart-rfq-generator/", "0.8", "0.7"),
+    ("/tools/slab-rebar/", "/ar/tools/slab-rebar/", "0.8", "0.8"),
     ("/help/smart-rfq-generator/", "/ar/help/smart-rfq-generator/", "0.6", "0.5"),
     ("/tools/rebarplan/", "/ar/tools/rebarplan/", "0.8", "0.7"),
     ("/tools/openpdfkit/", "/ar/tools/openpdfkit/", "0.8", "0.7"),
@@ -257,6 +258,9 @@ _TOOLS = {
     "rfq": ("smart-rfq-generator", "engineers",
             ("Smart RFQ generator", "Prepare a clear rebar request for quotation, then print it or send it."),
             ("منشئ طلب عرض السعر", "جهّز طلب عرض سعر حديد تسليح واضحاً، ثم اطبعه أو أرسله.")),
+    "slab": ("slab-rebar", None,
+             ("Slab rebar calculator", "Tonnes of rebar for a solid slab from its area and mesh, with 12 m bars."),
+             ("حاسبة حديد السقف", "طنّية حديد السقف من المساحة والقطر والمسافة، مع أسياخ 12 م لكل قطر.")),
     "weight": ("rebar-weight", None,
                ("Reinforcing steel weight", "Diameter to kilos per metre, per bar and per tonne."),
                ("وزن حديد التسليح", "من القطر إلى الكيلو للمتر والسيخ والطن.")),
@@ -277,6 +281,7 @@ _TOOLS = {
              ("قاموس مصطلحات البناء", "189 مصطلحاً للموقع بالعربية والإنجليزية والصينية، مع تعريف مختصر.")),
 }
 _TOOL_WORDS = {
+    "slab": r"سقف|السقف|بلاطة|البلاطة|slab",
     "weight": r"وزن|أوزان|الطن|طن|أسياخ|weight|tonne|tolerance",
     "verify": r"تفاوت|هامش|سماحية|tolerance|weigh|ميزان",
     "bbs": r"تفريد|BBS|bar bending schedule|bending schedule",
@@ -284,7 +289,8 @@ _TOOL_WORDS = {
     "sections": r"IPE|HEA|HEB|UPN|كمرات|مقاطع|sections?",
     "dict": r"مصطلح|terminolog|中文|بالصينية|Chinese",
 }
-_LEGACY_IMG = {"rebar-weight": ("/assets/img/rebar-bundle-800.webp", 800, 447),
+_LEGACY_IMG = {"slab-rebar": ("/assets/img/rebar-yard-800.webp", 800, 436),
+               "rebar-weight": ("/assets/img/rebar-bundle-800.webp", 800, 447),
                "steel-sections": ("/assets/img/rebar-yard-800.webp", 800, 436)}
 
 

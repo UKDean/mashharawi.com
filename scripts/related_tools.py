@@ -20,7 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # tool -> the three tools to suggest, best fit first
 RELATED = {
-    "rebar-weight": ["cutting-optimizer", "bbs-analyzer", "steel-weight-verification"],
+    "rebar-weight": ["slab-rebar", "cutting-optimizer", "bbs-analyzer"],
+    "slab-rebar": ["rebar-weight", "smart-rfq-generator", "rebarplan"],
     "steel-sections": ["rebar-weight", "smart-rfq-generator", "construction-dictionary"],
     "cutting-optimizer": ["bbs-analyzer", "rebar-weight", "rebarplan"],
     "bbs-analyzer": ["cutting-optimizer", "rebar-weight", "smart-rfq-generator"],
