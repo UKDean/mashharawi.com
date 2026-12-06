@@ -6,7 +6,14 @@
     <atom:link href="https://mashharawi.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Notes on commercial steel, software and automation.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 03 Dec 2026 14:31:32 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 15:27:23 +0000</lastBuildDate>
+    <item>
+      <title>مواصفة SASO لحديد التسليح: ما المطلوب في المشاريع السعودية والحكومية؟</title>
+      <link>https://mashharawi.com/writing/saso-rebar-requirements/</link>
+      <guid isPermaLink="true">https://mashharawi.com/writing/saso-rebar-requirements/</guid>
+      <pubDate>Sun, 06 Dec 2026 09:00:00 +0000</pubDate>
+      <description>ما علاقة الهيئة السعودية للمواصفات والمقاييس والجودة (SASO) بحديد التسليح، وما معنى SASO ASTM A615، وما البيانات التي يجب أن تحملها الأسياخ والحزم، وما الذي تتحقق منه قبل التوريد لمشروع حكومي.</description>
+    </item>
     <item>
       <title>كيف تقرأ شهادة المصنع (Mill Test Certificate) لحديد التسليح؟ دليل سطراً بسطر</title>
       <link>https://mashharawi.com/writing/read-mill-test-certificate/</link>
