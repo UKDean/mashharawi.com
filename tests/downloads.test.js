@@ -106,3 +106,39 @@ for (const file of Object.keys(DISCLAIMER)) {
     assert.ok(r.rows.every((row) => row.row > det.headerRow + 1), 'a line above the header was read as a bar line');
   });
 }
+
+/* Search engines should treat the Arabic weight table PDF as a copy of its
+   article (Link rel=canonical in _headers), and every note page carries a
+   Home > Notes > note breadcrumb whose last item is the page's canonical. */
+test('the Arabic weight table PDF names its article as canonical', () => {
+  const h = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
+  const m = h.match(/^\/assets\/downloads\/rebar-weight-table-ar\.pdf\n((?:[ \t]+.*\n?)+)/m);
+  assert.ok(m, 'no _headers rule for the Arabic PDF');
+  const link = m[1].match(/Link:\s*<([^>]+)>;\s*rel="canonical"/);
+  assert.ok(link, 'no rel=canonical Link header');
+  const url = link[1];
+  assert.equal(url, 'https://mashharawi.com/writing/rebar-weight-table/');
+  const page = read('/writing/rebar-weight-table/');
+  assert.ok(page.includes(`<link rel="canonical" href="${url}">`), 'canonical target is not the article\'s own canonical');
+  assert.ok(page.includes('/assets/downloads/rebar-weight-table-ar.pdf'), 'the article does not link the PDF');
+});
+
+test('every note page has a Home > Notes > note breadcrumb ending at its canonical', () => {
+  const dir = path.join(ROOT, 'writing');
+  const notes = fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/writing/${d.name}/`);
+  assert.ok(notes.length >= 12, `expected the published notes, found ${notes.length}`);
+  for (const u of notes) {
+    const h = read(u);
+    const blocks = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((x) => JSON.parse(x[1]));
+    const bc = blocks.find((b) => b['@type'] === 'BreadcrumbList');
+    assert.ok(bc, `${u}: no BreadcrumbList`);
+    const items = bc.itemListElement;
+    assert.deepEqual(items.map((i) => i.position), [1, 2, 3], u);
+    const ar = /<html lang="ar"/.test(h);
+    assert.equal(items[0].item, ar ? 'https://mashharawi.com/ar/' : 'https://mashharawi.com/', `${u}: home`);
+    assert.equal(items[1].item, ar ? 'https://mashharawi.com/ar/writing/' : 'https://mashharawi.com/writing/', `${u}: notes index`);
+    assert.equal(items[2].item, 'https://mashharawi.com' + u, `${u}: last item is not the page`);
+    const posting = blocks.find((b) => b['@type'] === 'BlogPosting');
+    assert.equal(items[2].name, posting.headline, `${u}: breadcrumb name differs from the headline`);
+  }
+});

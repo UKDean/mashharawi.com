@@ -41,3 +41,10 @@
 
 /ar/tools/rebarplan/screen-*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+# The Arabic weight table PDF repeats the table of its article. Point search
+# engines to the article as the main copy, so the page with the calculator and
+# the WhatsApp link is the one shown in results (Google reads rel=canonical in
+# an HTTP Link header for PDFs). The English PDF has no matching page: no rule.
+/assets/downloads/rebar-weight-table-ar.pdf
+  Link: <https://mashharawi.com/writing/rebar-weight-table/>; rel="canonical"
