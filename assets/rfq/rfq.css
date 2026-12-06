@@ -3,6 +3,11 @@
    print stylesheet: only the RFQ document is printed. */
 .r-intro{max-width:72ch;color:var(--lead);margin:0 0 22px}
 .r-intro p{margin:0 0 10px}
+/* quick path above the form, and the explanation folded under it */
+.r-quick{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:0 0 18px}
+.r-quick p{margin:0;max-width:60ch}
+.r-intro summary{cursor:pointer;font-size:15px;opacity:.8;margin:0 0 10px}
+.r-intro[open] summary{margin-bottom:14px}
 .r-noscript{padding:14px 18px;border:1px solid var(--edge);color:var(--ink)}
 html:not(.js) .rfq{display:none}
 .cd-help{margin:0;padding:10px clamp(20px,2.6vw,30px);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
