@@ -355,6 +355,19 @@ def note_page(n):
           '  "author": { "@type": "Person", "name": "' + AUTHOR + '", "url": "' + SITE + '/" },\n'
           '  "publisher": { "@type": "Person", "name": "' + AUTHOR + '", "url": "' + SITE + '/" }\n'
           '}\n</script>\n')
+    # Breadcrumb trail for search results: Home > Notes > this note, in the
+    # note's language. The page shows the same path: the brand link and the
+    # "All notes" link.
+    ar = n["lang"] == "ar"
+    crumbs = [("الرئيسية" if ar else "Home", SITE + ("/ar/" if ar else "/")),
+              ("المقالات" if ar else "Notes", SITE + ("/ar/writing/" if ar else "/writing/")),
+              (n["title"], n["url"])]
+    ld += ('<script type="application/ld+json">\n{\n'
+           '  "@context": "https://schema.org",\n  "@type": "BreadcrumbList",\n'
+           '  "itemListElement": [\n' +
+           ",\n".join('    { "@type": "ListItem", "position": %d, "name": %s, "item": "%s" }' % (i, jstr(nm), u)
+                      for i, (nm, u) in enumerate(crumbs, 1)) +
+           '\n  ]\n}\n</script>\n')
     body = f"""  <article class="sec note c-note">
     <div class="wrap">
       <p class="c-label">{label} &middot; <time datetime="{n['date']}">{n['date']}</time>{upd}</p>
