@@ -63,7 +63,7 @@ A supplier who cuts and bends to your bar bending schedule (BBS) can combine len
 
 Rebar is sold by the tonne, but there are two ways to count a tonne: the weighbridge (actual weight) or the theoretical weight from the schedule. ASTM A615 accepts a bar at 94% of its nominal weight or more, so two lots that both meet the standard can weigh differently.
 
-For a 16 mm bar the nominal weight is 1.578 kg/m, or 18.94 kg for a 12 m bar; the 94% limit is 1.484 kg/m. You can check any size with the [rebar weight calculator](/tools/rebar-weight/). On 200 tonnes, a 3% difference between the two methods is 6 tonnes. Neither method is wrong, but the quotation should say which one is used. The note on [weight tolerance](/writing/weight-tolerance/) explains why this is a commercial term, not a technical one.
+For a 16 mm bar the nominal weight is 1.578 kg/m, or 18.94 kg for a 12 m bar; the 94% limit is 1.483 kg/m. You can check any size with the [rebar weight calculator](/tools/rebar-weight/). On 200 tonnes, a 3% difference between the two methods is 6 tonnes. Neither method is wrong, but the quotation should say which one is used. The note on [weight tolerance](/writing/weight-tolerance/) explains why this is a commercial term, not a technical one.
 
 ## 7. Delivery and payment
 
