@@ -36,6 +36,7 @@ For Chinese contractors working in Saudi Arabia: rebar supply, cutting to a bar 
 ## Tools
 
 - [Reinforcing steel (rebar) weight calculator](https://mashharawi.com/tools/rebar-weight/): kilograms per metre, per bar and per tonne by diameter, or tonnage back to a number of bars
+- [Slab rebar calculator](https://mashharawi.com/tools/slab-rebar/): tonnes of rebar for a solid slab from area, bar diameter and spacing, bottom and top mesh, with 12 m bars per diameter (same method as the Arabic note on slab tonnage by area)
 - [Steel section weight calculator](https://mashharawi.com/tools/steel-sections/): 182 sizes of IPE, HEA, HEB, UPN, equal and unequal angles, round, square and hex bars and flats, plus pipe and tube by dimensions; weight per metre, per piece and per order, with the commercial tolerance band
 - [Rebar cutting optimizer](https://mashharawi.com/tools/cutting-optimizer/): in-browser one-dimensional cutting stock optimizer for rebar; cutting patterns from 12 m stock bars per diameter and grade, kerf, waste %, reusable offcuts, nominal weights, and a proven-minimum flag when the bar count meets the lower bound. Also in [Arabic](https://mashharawi.com/ar/tools/cutting-optimizer/) and [Simplified Chinese](https://mashharawi.com/zh/rebar-cutting-optimizer/)
 - [BBS Analyzer](https://mashharawi.com/tools/bbs-analyzer/): in-browser bar bending schedule analyzer; reads Excel .xlsx, CSV, pasted ranges or typed lines, recognises column headers in English, Arabic and Chinese, validates every row without guessing missing data, and totals bars, length and theoretical weight (0.006165 x d² kg/m) by diameter, grade and shape; sends grouped cut lengths to the cutting optimizer. Nothing is uploaded. Also in [Arabic](https://mashharawi.com/ar/tools/bbs-analyzer/) and [Simplified Chinese](https://mashharawi.com/zh/bbs-analyzer/)
@@ -80,6 +81,7 @@ For Chinese contractors working in Saudi Arabia: rebar supply, cutting to a bar 
 - [الصفحة الرئيسية](https://mashharawi.com/ar/): the profile in Arabic
 - [توريد حديد التسليح](https://mashharawi.com/ar/rebar/): طلب عرض سعر حديد تسليح من الراجحي للحديد
 - [حاسبة وزن حديد التسليح](https://mashharawi.com/ar/tools/rebar-weight/)
+- [حاسبة حديد السقف](https://mashharawi.com/ar/tools/slab-rebar/): كم طن حديد يحتاج السقف المصمت من المساحة والقطر والمسافة بين الأسياخ
 - [حاسبة أوزان المقاطع الحديدية](https://mashharawi.com/ar/tools/steel-sections/)
 - [RebarPlan بالعربي](https://mashharawi.com/ar/tools/rebarplan/): جدول تفريد الحديد وخطة القص لويندوز وماك
 - [مساعد اعتماد المستندات](https://mashharawi.com/ar/tools/approvals/): أداة داخلية لتجهيز حزم اعتماد المشاريع وتسجيل الموردين من شهادات الشركة
