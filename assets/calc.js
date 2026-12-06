@@ -7,10 +7,11 @@
          = (pi / 4) * d^2 * 7850 / 1e6
          = 0.0061654... * d^2               kg/m
 
-   The industry constant 0.006165 is that expression rounded. This file uses
-   the full expression so the figures do not drift on large tonnages, and
-   shows the rounded constant in the interface because that is the number
-   people recognise.
+   The industry constant 0.006165 is that expression rounded. Since
+   2026-12-06 this file computes with 0.006165 itself, like every other tool
+   on the site (BBS Analyzer, cutting optimizer, weight verification, slab
+   calculator) and the published tables, so a figure is the same wherever a
+   visitor reads it. The difference is under 0.1 kg per tonne.
 
    Everything here is NOMINAL mass. Delivered mass sits inside the tolerance
    band of whichever standard governs the order, which is a separate and
@@ -26,8 +27,7 @@
   var root = document.getElementById('calc');
   if (!root) return;
 
-  var RHO = 7850;                       // kg/m3, the density assumed by the standards
-  var K = Math.PI / 4 * RHO / 1e6;      // 0.00616689... kg/m per mm^2
+  var K = 0.006165;                     // kg/m per mm^2, the site-wide nominal constant
   var AR = document.documentElement.getAttribute('dir') === 'rtl';
 
   var T = AR ? {
