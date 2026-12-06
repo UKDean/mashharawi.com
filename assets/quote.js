@@ -19,6 +19,21 @@
     a.href = LINK;
     a.textContent = AR ? 'اطلب عرض سعر · واتساب' : (ZH ? '钢筋询价 · WhatsApp' : 'Rebar quote · WhatsApp');
     document.body.appendChild(a);
+    // Hide it while a WhatsApp button or the quote band is on screen, so it
+    // never covers another button or the text next to it.
+    if ('IntersectionObserver' in window) {
+      a.style.transition = 'opacity .2s, transform .2s';
+      var seen = new Set();
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+        var hide = seen.size > 0;
+        a.style.opacity = hide ? '0' : '';
+        a.style.transform = hide ? 'translateY(8px)' : '';
+        a.style.pointerEvents = hide ? 'none' : '';
+        if (hide) a.setAttribute('aria-hidden', 'true'); else a.removeAttribute('aria-hidden');
+      });
+      document.querySelectorAll('.q-btn--wa, .q-band, .q-actions').forEach(function (el) { io.observe(el); });
+    }
   }
 
   var head = document.querySelector('#calc .calc-order-head');
