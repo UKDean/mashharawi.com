@@ -125,8 +125,9 @@
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/cdn-cgi/*"}}]},"eagerness":"moderate"}]}</script>
 <style>
 /* Homepage, option A (2026-12-06): short and focused. */
-.h-hero{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--c-line)}
+.h-hero{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--c-line);padding-top:70px}
 .h-hero__ph{height:56vh;min-height:320px;overflow:hidden}
+.h-hero__ph{position:relative}
 .h-hero__ph picture,.h-hero__ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .h-hero__tx{padding:28px 20px 40px;display:grid;gap:16px;align-content:start}
 .h-hero__title{font-weight:300;font-size:clamp(34px,6.4vw,64px);line-height:1.14;margin:0}
@@ -143,6 +144,7 @@
 .h-card__ph{height:104px;overflow:hidden}.h-card__ph img{width:100%;height:100%;object-fit:cover;display:block}
 .h-card h3{font-weight:400;font-size:20px;margin:0 0 4px}.h-card p{margin:0;opacity:.62;font-size:14px;line-height:1.6}
 .h-more{margin-top:20px}
+.h-rows .c-row{grid-template-columns:48px minmax(0,1fr)}
 .h-about__text{font-size:clamp(18px,2vw,22px);line-height:1.8;max-width:60ch;margin:14px 0}
 @media (min-width:860px){
  .h-hero{grid-template-columns:1fr 1fr;min-height:78vh}
@@ -158,7 +160,7 @@
 <div class="fx-curtain" aria-hidden="true"><i></i><div class="fx-curtain__mark"><img src="/assets/brand/mark-128.png" width="64" height="64" alt=""><span>MASHHARAWI</span><b></b></div><i></i></div>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 
-<header class="c-header">
+<header class="c-header c-header--solid">
   <a class="c-header__name" href="/ar/"><img class="c-header__mark" src="/assets/brand/mark-64.png" width="32" height="32" alt="">عمر المشهراوي</a>
   <nav class="c-header__nav" aria-label="الرئيسية">
     <a href="/ar/#about">نبذة</a>
@@ -177,13 +179,13 @@
     <div class="h-hero__ph"><picture>
       <source type="image/webp" media="(max-width:760px)" srcset="/portrait-hero-m.webp">
       <source type="image/webp" srcset="/portrait-560.webp 560w, /portrait-840.webp 840w, /portrait.webp 1200w" sizes="100vw">
-      <img class="c-hero__img" src="/portrait.webp" width="1200" height="1500" alt="صورة شخصية لعمر المشهراوي" fetchpriority="high" decoding="async">
+      <img class="h-hero__img" src="/portrait.webp" width="1200" height="1500" alt="صورة شخصية لعمر المشهراوي" fetchpriority="high" decoding="async">
     </picture></div>
     <div class="h-hero__tx">
       <p class="c-label">الرياض &middot; الراجحي للحديد &middot; منذ 2008</p>
       <h1 class="h-hero__title">ثمانية عشر عاماً في بيع الحديد.<br>والآن أبني أدواته.</h1>
       <p class="h-hero__lead">حديد تسليح من مصانع الراجحي للحديد، وأدوات مجانية تحسب لك الكميات قبل الطلب.</p>
-      <div class="h-hero__cta"><a class="c-btn" href="#supply">اطلب عرض سعر</a><a class="c-link" href="#tools">الأدوات المجانية &darr;</a></div>
+      <div class="h-hero__cta q-actions"><a class="c-btn" href="#supply">اطلب عرض سعر</a><a class="c-link" href="#tools">الأدوات المجانية &darr;</a></div>
     </div>
   </section>
 
@@ -205,12 +207,12 @@
     <div class="wrap">
       <p class="c-label">الأدوات &middot; مجانية</p>
       <h2 id="tools-h">أدوات بنيتها لأنني احتجتها.</h2>
-      <div class="c-rows">
-        <a class="c-row" href="/ar/tools/slab-rebar/"><span class="c-row__num" aria-hidden="true">01</span><span><span class="c-row__title">حاسبة حديد السقف</span><span class="c-row__desc">كم طن حديد يحتاج سقفك، مع أسياخ 12 م لكل قطر.</span></span><span></span></a>
-        <a class="c-row" href="/ar/tools/rebar-weight/"><span class="c-row__num" aria-hidden="true">02</span><span><span class="c-row__title">وزن حديد التسليح</span><span class="c-row__desc">من القطر إلى الكيلو للمتر والسيخ والطن.</span></span><span></span></a>
-        <a class="c-row" href="/ar/tools/smart-rfq-generator/"><span class="c-row__num" aria-hidden="true">03</span><span><span class="c-row__title">منشئ طلب عرض السعر</span><span class="c-row__desc">طلب واضح جاهز للإرسال أو الطباعة، بلا أسعار.</span></span><span></span></a>
-        <a class="c-row" href="/ar/tools/cutting-optimizer/"><span class="c-row__num" aria-hidden="true">04</span><span><span class="c-row__title">تحسين قص حديد التسليح</span><span class="c-row__desc">خطة القص من أسياخ 12 م، والهالك، والطن المطلوب.</span></span><span></span></a>
-        <a class="c-row" href="/ar/tools/bbs-analyzer/"><span class="c-row__num" aria-hidden="true">05</span><span><span class="c-row__title">محلل جدول التفريد</span><span class="c-row__desc">افتح جدول التفريد من إكسل: الأعداد والأطوال والأوزان.</span></span><span></span></a>
+      <div class="c-rows h-rows">
+        <a class="c-row" href="/ar/tools/slab-rebar/"><span class="c-row__num" aria-hidden="true">01</span><span><span class="c-row__title">حاسبة حديد السقف</span><span class="c-row__desc">كم طن حديد يحتاج سقفك، مع أسياخ 12 م لكل قطر.</span></span></a>
+        <a class="c-row" href="/ar/tools/rebar-weight/"><span class="c-row__num" aria-hidden="true">02</span><span><span class="c-row__title">وزن حديد التسليح</span><span class="c-row__desc">من القطر إلى الكيلو للمتر والسيخ والطن.</span></span></a>
+        <a class="c-row" href="/ar/tools/smart-rfq-generator/"><span class="c-row__num" aria-hidden="true">03</span><span><span class="c-row__title">منشئ طلب عرض السعر</span><span class="c-row__desc">طلب واضح جاهز للإرسال أو الطباعة، بلا أسعار.</span></span></a>
+        <a class="c-row" href="/ar/tools/cutting-optimizer/"><span class="c-row__num" aria-hidden="true">04</span><span><span class="c-row__title">تحسين قص حديد التسليح</span><span class="c-row__desc">خطة القص من أسياخ 12 م، والهالك، والطن المطلوب.</span></span></a>
+        <a class="c-row" href="/ar/tools/bbs-analyzer/"><span class="c-row__num" aria-hidden="true">05</span><span><span class="c-row__title">محلل جدول التفريد</span><span class="c-row__desc">افتح جدول التفريد من إكسل: الأعداد والأطوال والأوزان.</span></span></a>
       </div>
       <p class="h-more"><a class="c-label" href="/ar/tools/">كل الأدوات &larr;</a></p>
     </div>
@@ -220,10 +222,10 @@
     <div class="wrap">
       <p class="c-label">مقالات</p>
       <h2 id="notes-h">الأكثر قراءة.</h2>
-      <div class="c-rows">
-        <a class="c-row" href="/writing/slab-tonnage-by-area/"><span class="c-row__num" aria-hidden="true">&mdash;</span><span><span class="c-row__title">كم طن حديد يحتاج السقف 100 متر؟</span><span class="c-row__desc">جدول من 80 إلى 400 متر مربع.</span></span><span></span></a>
-        <a class="c-row" href="/writing/bars-per-tonne/"><span class="c-row__num" aria-hidden="true">&mdash;</span><span><span class="c-row__title">عدد الأسياخ في الطن</span><span class="c-row__desc">جدول أسياخ الحديد لكل قطر 8–32 مم.</span></span><span></span></a>
-        <a class="c-row" href="/writing/rebar-price-factors/"><span class="c-row__num" aria-hidden="true">&mdash;</span><span><span class="c-row__title">كيف يتحدد سعر حديد التسليح في السعودية؟</span><span class="c-row__desc">العوامل التي تحرك سعر الطن.</span></span><span></span></a>
+      <div class="c-rows h-rows">
+        <a class="c-row" href="/writing/slab-tonnage-by-area/"><span class="c-row__num" aria-hidden="true">&mdash;</span><span><span class="c-row__title">كم طن حديد يحتاج السقف 100 متر؟</span><span class="c-row__desc">جدول من 80 إلى 400 متر مربع.</span></span></a>
+        <a class="c-row" href="/writing/bars-per-tonne/"><span class="c-row__num" aria-hidden="true">&mdash;</span><span><span class="c-row__title">عدد الأسياخ في الطن</span><span class="c-row__desc">جدول أسياخ الحديد لكل قطر 8–32 مم.</span></span></a>
+        <a class="c-row" href="/writing/rebar-price-factors/"><span class="c-row__num" aria-hidden="true">&mdash;</span><span><span class="c-row__title">كيف يتحدد سعر حديد التسليح في السعودية؟</span><span class="c-row__desc">العوامل التي تحرك سعر الطن.</span></span></a>
       </div>
       <p class="h-more"><a class="c-label" href="/ar/writing/">كل المقالات &larr;</a></p>
     </div>
