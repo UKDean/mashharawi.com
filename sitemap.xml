@@ -820,7 +820,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://mashharawi.com/writing/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://mashharawi.com/ar/writing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://mashharawi.com/writing/"/>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -829,9 +829,15 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://mashharawi.com/writing/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://mashharawi.com/ar/writing/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://mashharawi.com/writing/"/>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://mashharawi.com/writing/bbs-mistakes-waste/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://mashharawi.com/writing/saso-rebar-requirements/</loc>
