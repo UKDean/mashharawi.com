@@ -48,3 +48,7 @@
 # an HTTP Link header for PDFs). The English PDF has no matching page: no rule.
 /assets/downloads/rebar-weight-table-ar.pdf
   Link: <https://mashharawi.com/writing/rebar-weight-table/>; rel="canonical"
+
+# The Chinese PDF repeats the table of /zh/rebar-weight-table/: same reason.
+/assets/downloads/rebar-weight-table-zh.pdf
+  Link: <https://mashharawi.com/zh/rebar-weight-table/>; rel="canonical"

@@ -46,6 +46,10 @@ const FILES = {
   'cutting-schedule-en.xlsx': ['/tools/bbs-analyzer/', '/rebar/'],
   'cutting-schedule-ar.xlsx': ['/ar/tools/bbs-analyzer/', '/ar/rebar/'],
   'cutting-schedule-zh.xlsx': ['/zh/bbs-analyzer/', '/zh/rebar/'],
+  'rebar-weight-table-zh.pdf': ['/zh/rebar-weight-table/'],
+  'rfq-template-en.xlsx': ['/rebar/', '/tools/smart-rfq-generator/'],
+  'rfq-template-ar.xlsx': ['/ar/rebar/', '/ar/tools/smart-rfq-generator/'],
+  'rfq-template-zh.xlsx': ['/zh/rebar/', '/zh/tools/smart-rfq-generator/', '/zh/rebar-quotation-guide/'],
 };
 
 test('download files exist and are linked from their pages', () => {
@@ -146,6 +150,49 @@ for (const [file, wording] of Object.entries(TEMPLATES)) {
     assert.match(text, /0\.006165/, `${file}: formula note missing`);
   });
 }
+
+/* The request for quotation templates (build_rfq): one sheet with the
+   customer, project and product fields of the Smart RFQ Generator, the
+   approved commercial wording, the sales contact the RFQ generator uses
+   (assets/rfq/rfq.js CONTACT), no price and no delivery promise. */
+const RFQ_FILES = {
+  'rfq-template-en.xlsx': ['Supply after payment confirmation or LC approval, subject to company procedures, product availability and the agreed delivery schedule.',
+    'Cutting to specified lengths is subject to confirmation, and any bending requirements must be confirmed before quotation.',
+    'This document is a request for quotation only.'],
+  'rfq-template-ar.xlsx': ['التوريد بعد تأكيد الدفع أو اعتماد الاعتماد المستندي (LC)، وفق إجراءات الشركة وتوفر المنتج وجدول التسليم المتفق عليه.',
+    'قص حسب المقاسات المطلوبة بعد التأكيد، ومتطلبات الثني تُؤكَّد قبل التسعير.', 'هذا المستند طلب عرض سعر فقط'],
+  'rfq-template-zh.xlsx': ['付款确认或信用证（LC）批准后安排供货，须符合公司流程、产品库存情况及约定的交货计划。', '按指定长度切割须经确认，弯曲要求须在报价前确认。', '本文件仅为询价请求'],
+};
+const RfqEngine = require('../assets/rfq/rfq.js');
+for (const [file, wording] of Object.entries(RFQ_FILES)) {
+  test(`${file}: approved wording, the RFQ generator's contact, no price or delivery promise`, async () => {
+    const wb = await X.open(fs.readFileSync(path.join(ROOT, 'assets/downloads', file)));
+    assert.equal(wb.sheets.length, 1, file);
+    const s = await wb.readSheet(0);
+    const text = s.rows.flat().filter((v) => typeof v === 'string').join('\n');
+    for (const w of wording) assert.ok(text.includes(w), `${file}: approved wording missing: ${w}`);
+    assert.ok(text.includes('+966 50 059 0063'), `${file}: WhatsApp number missing`);
+    assert.equal(RfqEngine.CONTACT.whatsapp, '966500590063', 'the RFQ generator uses another number');
+    assert.ok(text.includes(RfqEngine.CONTACT.email), `${file}: sales email missing`);
+    assert.doesNotMatch(text, /immediate|فوري|فورا|立即|现货|SAR|ريال|\bprice per|单价/i, `${file}: price or delivery promise`);
+    assert.match(text, /Gr60 \/ Gr80/, `${file}: grade missing`);
+  });
+}
+
+test('the Chinese weight table PDF names its page as canonical and repeats its rows', () => {
+  const h = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
+  const m = h.match(/^\/assets\/downloads\/rebar-weight-table-zh\.pdf\n((?:[ \t]+.*\n?)+)/m);
+  assert.ok(m, 'no _headers rule for the Chinese PDF');
+  assert.match(m[1], /Link:\s*<https:\/\/mashharawi\.com\/zh\/rebar-weight-table\/>;\s*rel="canonical"/);
+  const page = read('/zh/rebar-weight-table/');
+  assert.ok(page.includes('<link rel="canonical" href="https://mashharawi.com/zh/rebar-weight-table/">'));
+  // every row of the page's table, as computed for the PDF
+  for (const d of [10, 12, 14, 16, 18, 20, 25, 32]) {
+    const m1 = 0.006165 * d * d;
+    const row = `<td class="num">${d}</td><td class="num">${m1.toFixed(3)}</td><td class="num">${(m1 * 12).toFixed(2)}</td><td class="num strong">${(1000 / (m1 * 12)).toFixed(1)}</td>`;
+    assert.ok(page.includes(row), `zh page row ${d} differs from the PDF's arithmetic`);
+  }
+});
 
 /* Search engines should treat the Arabic weight table PDF as a copy of its
    article (Link rel=canonical in _headers), and every note page carries a
