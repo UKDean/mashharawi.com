@@ -43,6 +43,9 @@ const FILES = {
   'rebar-weight-table-en.pdf': ['/writing/rebar-weight-table/', '/tools/rebar-weight/'],
   'bbs-sample-en.xlsx': ['/tools/bbs-analyzer/', '/zh/bbs-analyzer/'],
   'bbs-sample-ar.xlsx': ['/ar/tools/bbs-analyzer/'],
+  'cutting-schedule-en.xlsx': ['/tools/bbs-analyzer/', '/rebar/'],
+  'cutting-schedule-ar.xlsx': ['/ar/tools/bbs-analyzer/', '/ar/rebar/'],
+  'cutting-schedule-zh.xlsx': ['/zh/bbs-analyzer/', '/zh/rebar/'],
 };
 
 test('download files exist and are linked from their pages', () => {
@@ -107,9 +110,47 @@ for (const file of Object.keys(DISCLAIMER)) {
   });
 }
 
+/* The blank cutting schedules (scripts/build_downloads.py, build_templates):
+   three sheets, a heading the BBS Analyzer recognises, one example line whose
+   stored results are right (so a preview shows them before Excel
+   recalculates), the approved supply wording and no delivery promise. */
+const TEMPLATES = {
+  'cutting-schedule-en.xlsx': ['Supply after payment confirmation or LC approval, subject to company procedures, product availability and the agreed delivery schedule.',
+    'Cutting to specified lengths is subject to confirmation, and any bending requirements must be confirmed before quotation.'],
+  'cutting-schedule-ar.xlsx': ['التوريد بعد تأكيد الدفع أو اعتماد الاعتماد المستندي (LC)، وفق إجراءات الشركة وتوفر المنتج وجدول التسليم المتفق عليه.',
+    'قص حسب المقاسات المطلوبة بعد التأكيد، ومتطلبات الثني تُؤكَّد قبل التسعير.'],
+  'cutting-schedule-zh.xlsx': ['付款确认或信用证（LC）批准后安排供货，须符合公司流程、产品库存情况及约定的交货计划。', '按指定长度切割须经确认'],
+};
+for (const [file, wording] of Object.entries(TEMPLATES)) {
+  test(`${file}: a blank schedule the BBS Analyzer reads, with the example line worked out`, async () => {
+    const wb = await X.open(fs.readFileSync(path.join(ROOT, 'assets/downloads', file)));
+    assert.equal(wb.sheets.length, 3, file);
+    const s = await wb.readSheet(0);
+    const det = E.detectHeader(s.rows);
+    assert.ok(det, `${file}: header not detected`);
+    for (const k of ['member', 'mark', 'diameter', 'grade', 'shape', 'length', 'nMembers', 'nEach', 'qty', 'totalLength', 'weight']) {
+      assert.ok(det.mapping[k] != null, `${file}: no ${k} column`);
+    }
+    assert.deepEqual(det.units, { length: 'mm', totalLength: 'm', weight: 'kg' });
+    const r = E.analyze(s.rows, { headerRow: det.headerRow, mapping: det.mapping, units: det.units });
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.issues, []);
+    assert.equal(r.rows.length, 1, 'only the example line is filled in');
+    const row = r.rows[0];
+    assert.deepEqual([row.diameter, row.lengthMm, row.qty], [16, 6450, 16]);
+    assert.deepEqual(row.warnings, [], 'stored total length or weight differs from nominal');
+    const text = (await Promise.all(wb.sheets.map((_, i) => wb.readSheet(i))))
+      .flatMap((sh) => sh.rows.flat()).filter((v) => typeof v === 'string').join('\n');
+    for (const w of wording) assert.ok(text.includes(w), `${file}: approved wording missing: ${w}`);
+    assert.doesNotMatch(text, /immediate|فوري|فورا|立即|现货/i, `${file}: delivery promise`);
+    assert.match(text, /0\.006165/, `${file}: formula note missing`);
+  });
+}
+
 /* Search engines should treat the Arabic weight table PDF as a copy of its
    article (Link rel=canonical in _headers), and every note page carries a
-   Home > Notes > note breadcrumb whose last item is the page's canonical. */
+   Home > Notes > note breadcrumb (Home > KAVRO > note for the KAVRO section)
+   whose last item is the page's canonical. */
 test('the Arabic weight table PDF names its article as canonical', () => {
   const h = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8');
   const m = h.match(/^\/assets\/downloads\/rebar-weight-table-ar\.pdf\n((?:[ \t]+.*\n?)+)/m);
@@ -122,6 +163,11 @@ test('the Arabic weight table PDF names its article as canonical', () => {
   assert.ok(page.includes(`<link rel="canonical" href="${url}">`), 'canonical target is not the article\'s own canonical');
   assert.ok(page.includes('/assets/downloads/rebar-weight-table-ar.pdf'), 'the article does not link the PDF');
 });
+
+const KAVRO_SLUGS = new Set(fs.readdirSync(path.join(ROOT, 'notes'))
+  .filter((f) => /^\d{4}-\d{2}-\d{2}-.+\.md$/.test(f))
+  .filter((f) => /^section:\s*kavro\s*$/m.test(fs.readFileSync(path.join(ROOT, 'notes', f), 'utf8').split(/\n---/)[0]))
+  .map((f) => f.slice(11, -3)));
 
 test('every note page has a Home > Notes > note breadcrumb ending at its canonical', () => {
   const dir = path.join(ROOT, 'writing');
@@ -136,7 +182,12 @@ test('every note page has a Home > Notes > note breadcrumb ending at its canonic
     assert.deepEqual(items.map((i) => i.position), [1, 2, 3], u);
     const ar = /<html lang="ar"/.test(h);
     assert.equal(items[0].item, ar ? 'https://mashharawi.com/ar/' : 'https://mashharawi.com/', `${u}: home`);
-    assert.equal(items[1].item, ar ? 'https://mashharawi.com/ar/writing/' : 'https://mashharawi.com/writing/', `${u}: notes index`);
+    // A note kept in a section (front matter "section: kavro") sits under that
+    // section's page instead of the notes index.
+    const kavro = KAVRO_SLUGS.has(u.split('/')[2]);
+    const parent = kavro ? (ar ? 'https://mashharawi.com/ar/kavro/' : 'https://mashharawi.com/kavro/')
+      : (ar ? 'https://mashharawi.com/ar/writing/' : 'https://mashharawi.com/writing/');
+    assert.equal(items[1].item, parent, `${u}: parent page`);
     assert.equal(items[2].item, 'https://mashharawi.com' + u, `${u}: last item is not the page`);
     const posting = blocks.find((b) => b['@type'] === 'BlogPosting');
     assert.equal(items[2].name, posting.headline, `${u}: breadcrumb name differs from the headline`);

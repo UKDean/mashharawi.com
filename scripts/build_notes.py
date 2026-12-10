@@ -89,6 +89,23 @@ F_EN = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=I
 F_AR = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@200;300;400;500'
         '&family=Inter:wght@200..500&display=swap">')
 
+# Notes outside the rebar stream. Front matter "section: kavro" keeps a note at
+# /writing/<slug>/ (same URL, still in the sitemap) but takes it out of
+# feed.xml, which Zapier posts to LinkedIn for contractors, and out of the
+# notes indexes. Its breadcrumb and back link point to the section's page,
+# which lists it between the section's markers.
+SECTIONS = {
+    "kavro": dict(
+        name="KAVRO",
+        page={"en": "/kavro/", "ar": "/ar/kavro/"},
+        heading={"en": "Articles on QR code safety", "ar": "مقالات عن أمان رموز QR"},
+        back={"en": "All KAVRO articles", "ar": "كل مقالات KAVRO"},
+        other={"en": "(in Arabic)", "ar": "(بالإنجليزية)"},
+        pointer={"en": 'Notes on QR code safety are on the <a href="/kavro/">KAVRO page</a>.',
+                 "ar": 'مقالات أمان رموز QR في <a href="/ar/kavro/">صفحة KAVRO</a>.'},
+    ),
+}
+
 
 def parse(path):
     m = re.match(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", open(path, encoding="utf-8").read(), re.S)
@@ -112,6 +129,9 @@ def parse(path):
     if meta["lang"] not in ("en", "ar"):
         raise SystemExit(os.path.basename(path) + ": lang must be en or ar")
     meta["dir"] = "rtl" if meta["lang"] == "ar" else "ltr"
+    meta["section"] = meta.get("section", "").lower()
+    if meta["section"] and meta["section"] not in SECTIONS:
+        raise SystemExit(os.path.basename(path) + ": section must be one of " + ", ".join(SECTIONS))
     # Optional "updated: YYYY-MM-DD" after a real content revision: becomes
     # dateModified, the sitemap lastmod and a visible "updated" line.
     if meta.get("updated"):
@@ -361,12 +381,19 @@ def note_page(n):
           '  "author": { "@type": "Person", "name": "' + AUTHOR + '", "url": "' + SITE + '/" },\n'
           '  "publisher": { "@type": "Person", "name": "' + AUTHOR + '", "url": "' + SITE + '/" }\n'
           '}\n</script>\n')
-    # Breadcrumb trail for search results: Home > Notes > this note, in the
-    # note's language. The page shows the same path: the brand link and the
-    # "All notes" link.
+    # Breadcrumb trail for search results: Home > Notes > this note (Home >
+    # the section's page for a note in a section), in the note's language. The
+    # page shows the same path: the brand link and the back link.
     ar = n["lang"] == "ar"
+    sec = SECTIONS.get(n["section"])
+    if sec:
+        back = (sec["page"][n["lang"]], sec["back"][n["lang"]])
+        parent = (sec["name"], SITE + back[0])
+    else:
+        back = ("/ar/writing/" if ar else "/writing/", alln)
+        parent = ("المقالات" if ar else "Notes", SITE + back[0])
     crumbs = [("الرئيسية" if ar else "Home", SITE + ("/ar/" if ar else "/")),
-              ("المقالات" if ar else "Notes", SITE + ("/ar/writing/" if ar else "/writing/")),
+              parent,
               (n["title"], n["url"])]
     ld += ('<script type="application/ld+json">\n{\n'
            '  "@context": "https://schema.org",\n  "@type": "BreadcrumbList",\n'
@@ -382,13 +409,53 @@ def note_page(n):
       <div class="prose c-prose">
 {n['body']}
       </div>
-{tools_box(n)}      <p class="note-back"><a href="{'/ar/writing/' if n['lang'] == 'ar' else '/writing/'}">{'&rarr;' if n['lang'] == 'ar' else '&larr;'} {alln}</a></p>
+{tools_box(n)}      <p class="note-back"><a href="{back[0]}">{'&rarr;' if n['lang'] == 'ar' else '&larr;'} {back[1]}</a></p>
     </div>
   </article>"""
     # Add the author suffix only while the full title fits Google's ~65 characters.
     full = n["title"] + " — " + ("عمر المشهراوي" if n["lang"] == "ar" else AUTHOR)
     title = full if len(full) <= 65 else n["title"]
     return shell(n["lang"], n["dir"], title, n["summary"], n["url"], body, ld, og_image=og)
+
+
+_IN_USE = set()
+
+
+def pointers(lang):
+    """One line per section that has notes, under the notes index, so a reader
+    of /writing/ still finds the notes kept off it."""
+    return "".join('      <p class="muted">' + SECTIONS[k]["pointer"][lang] + '</p>\n'
+                   for k in SECTIONS if k in _IN_USE)
+
+
+def section_block(key, lang, notes):
+    """The list of a section's notes on its page: notes in the page's language
+    first, the others marked with their language."""
+    e, sec = html.escape, SECTIONS[key]
+    ordered = [n for n in notes if n["lang"] == lang] + [n for n in notes if n["lang"] != lang]
+    items = "".join(
+        '<li class="card" lang="' + n["lang"] + '" dir="' + n["dir"] + '"><h3><a href="/writing/' + n["slug"] + '/">'
+        + e(n["title"]) + '</a></h3><p>' + e(n["summary"])
+        + ('' if n["lang"] == lang else ' <i lang="' + lang + '">' + sec["other"][lang] + '</i>') + '</p></li>'
+        for n in ordered)
+    return ('<!-- section-notes:start -->\n<section class="section" id="articles"><h2>' + sec["heading"][lang]
+            + '</h2><ul class="grid">' + items + '</ul></section>\n<!-- section-notes:end -->\n')
+
+
+def section_page(key, lang, notes):
+    """Write the section's note list into its hand-written page: between the
+    markers if they are there, otherwise just before </main>."""
+    path = os.path.join(ROOT, SECTIONS[key]["page"][lang].strip("/"), "index.html")
+    page = open(path, encoding="utf-8").read()
+    block = section_block(key, lang, notes)
+    m = re.search(r"<!-- section-notes:start -->.*?<!-- section-notes:end -->\n", page, re.S)
+    if m:
+        page = page[:m.start()] + block + page[m.end():]
+    elif page.count("</main>") == 1:
+        page = page.replace("</main>", block + "</main>", 1)
+    else:
+        raise SystemExit(SECTIONS[key]["page"][lang] + ": no </main> to put the section notes before")
+    write(path, page)
 
 
 def index_page(notes):
@@ -419,7 +486,7 @@ def index_page(notes):
         <p class="c-tool__lead">{intro}</p>
       </div>
 {listing}
-      <p class="note-back"><a href="/search/">Search</a> &middot; <a href="/feed.xml">RSS feed</a> &middot; <a href="https://www.linkedin.com/in/mashharawi" target="_blank" rel="noopener me">LinkedIn</a></p>
+{pointers("en")}      <p class="note-back"><a href="/search/">Search</a> &middot; <a href="/feed.xml">RSS feed</a> &middot; <a href="https://www.linkedin.com/in/mashharawi" target="_blank" rel="noopener me">LinkedIn</a></p>
     </div>
   </section>"""
     fonts = F_AR if any(n["lang"] == "ar" for n in notes) else F_EN
@@ -453,7 +520,7 @@ def index_page_ar(notes):
       <ul class="note-list c-notes">
 {rows}
       </ul>
-      <p class="note-back"><a href="/ar/search/">البحث</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="https://www.linkedin.com/in/mashharawi" target="_blank" rel="noopener me">LinkedIn</a></p>
+{pointers("ar")}      <p class="note-back"><a href="/ar/search/">البحث</a> &middot; <a href="/feed.xml">RSS</a> &middot; <a href="https://www.linkedin.com/in/mashharawi" target="_blank" rel="noopener me">LinkedIn</a></p>
     </div>
   </section>"""
     return shell("ar", "rtl", "المقالات — عمر المشهراوي",
@@ -571,10 +638,19 @@ def main():
             raise SystemExit("duplicate slug: " + n["slug"])
         seen.add(n["slug"])
         write(os.path.join(OUT, n["slug"], "index.html"), note_page(n))
-    write(os.path.join(OUT, "index.html"), index_page(notes))
-    if notes:
-        write(os.path.join(ROOT, "ar", "writing", "index.html"), index_page_ar(notes))
-    write(os.path.join(ROOT, "feed.xml"), rss(notes))
+    # Notes in a section keep their pages and sitemap entries but stay out of
+    # the notes indexes and feed.xml (the LinkedIn auto-post source).
+    stream = [n for n in notes if not n["section"]]
+    for key in SECTIONS:
+        sec_notes = [n for n in notes if n["section"] == key]
+        if sec_notes:
+            _IN_USE.add(key)
+            for lang in SECTIONS[key]["page"]:
+                section_page(key, lang, sec_notes)
+    write(os.path.join(OUT, "index.html"), index_page(stream))
+    if stream:
+        write(os.path.join(ROOT, "ar", "writing", "index.html"), index_page_ar(stream))
+    write(os.path.join(ROOT, "feed.xml"), rss(stream))
     write(os.path.join(ROOT, "sitemap.xml"), sitemap(notes))
     print("done")
 
