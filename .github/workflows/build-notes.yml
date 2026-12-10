@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add writing ar/writing feed.xml sitemap.xml
+          git add writing ar/writing kavro/index.html ar/kavro/index.html feed.xml sitemap.xml
           if git diff --staged --quiet; then
             echo "Nothing changed."
           else

@@ -3,6 +3,7 @@ title: "QR Code Scams (Quishing): 7 Common Tricks and How to Spot Them"
 date: 2026-12-10
 summary: "Fake parking stickers, delivery notices and login emails: seven common QR code scams, how each one works, and the sign that gives it away."
 lang: en
+section: kavro
 ---
 
 **The short answer:** a QR code scam, or *quishing*, hides a bad link, a payment request or an app download inside a code you cannot read. Most of them share three signs: the code arrives somewhere unexpected, it creates urgency, and it asks for a password, a payment or an install. If you see two of those together, stop.

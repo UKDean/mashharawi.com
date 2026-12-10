@@ -3,6 +3,7 @@ title: How to Check a QR Code Link Before You Open It
 date: 2026-12-10
 summary: A QR code hides its destination. Five checks to see where a code leads before you tap it, and the warning signs of a QR code scam (quishing).
 lang: en
+section: kavro
 ---
 
 **The short answer:** never let a QR code open straight away. Read the full link first, check the domain name letter by letter, and be suspicious of any code that asks you to log in, pay or install something. If the code is stuck on top of another one, do not use it.
