@@ -5,9 +5,20 @@
       One A4 page: nominal weight per metre and per 12 m bar, bars per tonne
       and cross-section area for 8-32 mm, with the formula. Same numbers as
       /writing/rebar-weight-table/ (computed here, not typed).
+  rebar-weight-table-zh.pdf
+      The same page in Simplified Chinese for the Al Rajhi Steel sizes
+      (10-32 mm, 12 m, ASTM A615 Grade 60 and Grade 80), the rows of
+      /zh/rebar-weight-table/. Drawn with ReportLab and Noto Sans SC, so it
+      needs no browser.
   bbs-sample-en.xlsx, bbs-sample-ar.xlsx
       A clean sample bar bending schedule that opens in the BBS Analyzer,
       to copy as a starting layout.
+  rfq-template-ar.xlsx, rfq-template-en.xlsx, rfq-template-zh.xlsx
+      A request for quotation to fill in and send: customer, project,
+      delivery site, payment preference, and up to 20 product lines (type,
+      diameter, grade, tonnes, cutting, bending, bending schedule attached),
+      with tonnes and approximate 12 m bars totalled. Same products, field
+      names and notes as the Smart RFQ Generator.
   cutting-schedule-ar.xlsx, cutting-schedule-en.xlsx, cutting-schedule-zh.xlsx
       A blank cutting schedule (bar bending schedule) to fill in, with
       formulas: total bars, total length and nominal weight per line, and a
@@ -22,6 +33,17 @@ beside it so a preview shows the right numbers before Excel recalculates):
     python3 scripts/build_downloads.py            # everything
     python3 scripts/build_downloads.py xlsx       # only the sample schedules
     python3 scripts/build_downloads.py template   # only the cutting schedules
+    python3 scripts/build_downloads.py rfq        # only the RFQ templates
+    NOTO_SC_DIR=/path/to/fonts python3 scripts/build_downloads.py pdf-zh
+
+pdf-zh needs ReportLab and static Noto Sans SC files (NotoSansSC-Light.ttf,
+-Regular.ttf, -Medium.ttf, -SemiBold.ttf) in NOTO_SC_DIR. Google Fonts ships
+Noto Sans SC as one variable font; make the four weights with fontTools:
+
+    python3 -m pip install reportlab fonttools
+    python3 -c "from fontTools.ttLib import TTFont; from fontTools.varLib import instancer; \\
+      [instancer.instantiateVariableFont(TTFont('NotoSansSC[wght].ttf'), {'wght': w}).save(f'NotoSansSC-{n}.ttf') \\
+       for w, n in [(300, 'Light'), (400, 'Regular'), (500, 'Medium'), (600, 'SemiBold')]]"
 """
 import math
 import os
@@ -465,8 +487,401 @@ def build_templates():
         print("xlsx:", os.path.relpath(out, ROOT))
 
 
+# ---------------------------------------------------------------------------
+# Request for quotation template (rfq-template-<lang>.xlsx)
+#
+# One sheet to fill in and send: customer, project and delivery, then up to
+# RFQ_ROWS product lines with tonnes and an approximate number of 12 m bars
+# worked out, then the approved commercial wording and where to send it. The
+# field names, products and notes are the Smart RFQ Generator's
+# (assets/rfq/i18n.js), so both ask for the same things. No prices anywhere.
+
+RFQ_ROWS = 20
+RFQ_WA = "+966 50 059 0063"
+RFQ_MAIL = "omar.mashharawi@rajhisteel.com"
+
+RFQ = {
+    "en": dict(
+        rtl=False, sheet="RFQ",
+        title="Request for quotation · Al Rajhi Steel reinforcing steel · free template · mashharawi.com",
+        how=f"Fill in the yellow cells, save the file and send it on WhatsApp {RFQ_WA} or by email to {RFQ_MAIL}. Attach your bar bending schedule if you have one.",
+        customer="Customer", project="Project and delivery", products="Requested products",
+        fields_c=["Company name", "Contact person", "Phone number", "Email", "Country", "City"],
+        fields_p=["Project name", "Project location", "Delivery site address", "Required delivery date", "Delivery schedule",
+                  "Payment terms", "Bar bending schedule attached", "Mill test certificate (MTC) needed", "Additional project notes"],
+        schedule=["Single delivery", "Multiple deliveries", "To be discussed"],
+        payment=["Cash in advance", "Bank LC", "To be confirmed with sales"],
+        yes_no=["Yes", "No"],
+        cols=["Product type", "Dia (mm)", "Grade (Gr60 / Gr80)", "Quantity (t)", "≈ 12 m bars", "Cutting to length", "Bending", "Delivery date", "Line notes"],
+        types=["Straight deformed rebar", "Epoxy-coated rebar"],
+        total="Total requested quantity",
+        bars_note="≈ 12 m bars = tonnes ÷ nominal weight of one 12 m bar (0.006165 × Dia² × 12 kg). For planning only.",
+        notes_head="Commercial notes",
+        notes=[
+            "Supply after payment confirmation or LC approval, subject to company procedures, product availability and the agreed delivery schedule.",
+            "Cutting to specified lengths is subject to confirmation, and any bending requirements must be confirmed before quotation.",
+            "Mill test certificates (MTC) for the sizes and grade ordered. Epoxy-coated: availability of the diameter and grade must be confirmed by the sales team.",
+            "Final payment terms and product availability are subject to confirmation by the Al Rajhi Steel sales team.",
+            "Full truckload requirements and additional transportation costs for quantities below 30 metric tons may apply. Please confirm with the sales team.",
+            "This document is a request for quotation only. It is not a price offer, purchase order, sales contract, or confirmation of product availability. Final prices, specifications, payment terms, and delivery schedules are subject to confirmation by Al Rajhi Steel.",
+        ],
+        send_head="Send to",
+        send=[f"WhatsApp: {RFQ_WA}", f"Email: {RFQ_MAIL}",
+              "Omar Mashharawi, Section Head, Al Rajhi Steel, Riyadh",
+              "Prefer a form? Fill the same request online: mashharawi.com/tools/smart-rfq-generator/"],
+    ),
+    "ar": dict(
+        rtl=True, sheet="طلب عرض سعر",
+        title="طلب عرض سعر · حديد التسليح من الراجحي للحديد · نموذج مجاني · mashharawi.com",
+        how=f"املأ الخلايا الصفراء واحفظ الملف وأرسله على واتساب {RFQ_WA} أو بالبريد إلى {RFQ_MAIL}. أرفق جدول التفريد إن كان لديك.",
+        customer="العميل", project="المشروع والتسليم", products="المنتجات المطلوبة",
+        fields_c=["اسم الشركة", "الشخص المسؤول", "رقم الهاتف", "البريد الإلكتروني", "الدولة", "المدينة"],
+        fields_p=["اسم المشروع", "موقع المشروع", "عنوان موقع التسليم", "تاريخ التسليم المطلوب", "جدول التسليم",
+                  "شروط الدفع", "جدول التفريد مرفق", "شهادة المطحنة (MTC) مطلوبة", "ملاحظات إضافية عن المشروع"],
+        schedule=["توريد دفعة واحدة", "توريد على عدة دفعات", "يُناقش لاحقاً"],
+        payment=["دفع نقدي مقدماً", "اعتماد مستندي (LC)", "يُؤكَّد مع المبيعات"],
+        yes_no=["نعم", "لا"],
+        cols=["نوع المنتج", "القطر (مم)", "الدرجة (Gr60 / Gr80)", "الكمية (طن)", "≈ أسياخ 12 م", "قص حسب المقاسات", "ثني", "تاريخ التسليم", "ملاحظات البند"],
+        types=["حديد تسليح محزز مستقيم", "حديد تسليح مطلي بالإيبوكسي"],
+        total="إجمالي الكمية المطلوبة",
+        bars_note="≈ أسياخ 12 م = الأطنان ÷ الوزن الاسمي لسيخ 12 م (0.006165 × القطر² × 12 كجم). للتخطيط فقط.",
+        notes_head="ملاحظات تجارية",
+        notes=[
+            "التوريد بعد تأكيد الدفع أو اعتماد الاعتماد المستندي (LC)، وفق إجراءات الشركة وتوفر المنتج وجدول التسليم المتفق عليه.",
+            "قص حسب المقاسات المطلوبة بعد التأكيد، ومتطلبات الثني تُؤكَّد قبل التسعير.",
+            "شهادات المطحنة (MTC) للمقاسات والدرجة المطلوبة. حديد الإيبوكسي: توفر القطر والدرجة يحتاج إلى تأكيد من فريق المبيعات.",
+            "شروط الدفع النهائية وتوفر المنتجات تخضع لتأكيد فريق مبيعات الراجحي للحديد.",
+            "قد تنطبق متطلبات الحمولة الكاملة للشاحنة وتكاليف نقل إضافية على الكميات الأقل من 30 طناً مترياً. يُرجى التأكيد مع فريق المبيعات.",
+            "هذا المستند طلب عرض سعر فقط، وليس عرض سعر ولا أمر شراء ولا عقد بيع ولا تأكيداً لتوفر المنتجات. الأسعار النهائية والمواصفات وشروط الدفع وجداول التسليم تخضع لتأكيد الراجحي للحديد.",
+        ],
+        send_head="أرسل الطلب إلى",
+        send=[f"واتساب: {RFQ_WA}", f"البريد: {RFQ_MAIL}",
+              "عمر المشهراوي، رئيس قسم في الراجحي للحديد، الرياض",
+              "تفضّل نموذجاً على الإنترنت؟ املأ الطلب نفسه هنا: mashharawi.com/ar/tools/smart-rfq-generator/"],
+    ),
+    "zh": dict(
+        rtl=False, sheet="询价单",
+        title="钢筋询价单 · Al Rajhi Steel（拉吉希钢铁）· 免费模板 · mashharawi.com",
+        how=f"请填写黄色单元格，保存后通过 WhatsApp {RFQ_WA} 或电子邮件 {RFQ_MAIL} 发送。如有钢筋下料单，请一并附上。",
+        customer="客户", project="项目与交货", products="所需产品",
+        fields_c=["公司名称", "联系人", "电话号码", "电子邮箱", "国家", "城市"],
+        fields_p=["项目名称", "项目所在地", "交货地址", "要求交货日期", "交货安排",
+                  "付款条件", "已附钢筋下料单", "需要质量证明书（MTC）", "项目补充说明"],
+        schedule=["一次交货", "分批交货", "待商议"],
+        payment=["预付现金", "银行信用证（LC）", "与销售确认"],
+        yes_no=["是", "否"],
+        cols=["产品类型", "直径 (毫米)", "牌号 (Gr60 / Gr80)", "数量 (吨)", "≈ 12 米根数", "是否按长度切割", "是否弯曲", "交货日期", "行备注"],
+        types=["直条带肋钢筋", "环氧涂层钢筋"],
+        total="所需总量",
+        bars_note="≈ 12 米根数 = 吨数 ÷ 12 米单根理论重量（0.006165 × 直径² × 12 公斤），仅供计划参考。",
+        notes_head="商务说明",
+        notes=[
+            "付款确认或信用证（LC）批准后安排供货，须符合公司流程、产品库存情况及约定的交货计划。",
+            "按指定长度切割须经确认，弯曲要求须在报价前确认。",
+            "可提供所订规格和牌号的钢厂质量证明书（MTC）。环氧涂层钢筋：该直径和牌号的供货情况须经销售团队确认。",
+            "最终付款条件和产品供货情况须经 Al Rajhi Steel 销售团队确认。",
+            "数量低于 30 公吨时，可能适用整车运输要求并产生额外运输费用。请与销售团队确认。",
+            "本文件仅为询价请求，不构成报价、采购订单、销售合同或产品供货确认。最终价格、规格、付款条件和交货计划须经 Al Rajhi Steel 确认。",
+        ],
+        send_head="发送至",
+        send=[f"WhatsApp：{RFQ_WA}", f"电子邮件：{RFQ_MAIL}",
+              "Omar Mashharawi，Al Rajhi Steel 销售部门负责人，利雅得",
+              "也可在线填写同样的询价单：mashharawi.com/zh/tools/smart-rfq-generator/"],
+    ),
+}
+
+
+def build_rfq():
+    try:
+        import xlsxwriter
+    except ImportError:
+        sys.exit("XlsxWriter is missing: python3 -m pip install XlsxWriter")
+    for lang, t in RFQ.items():
+        out = os.path.join(OUT, f"rfq-template-{lang}.xlsx")
+        wb = xlsxwriter.Workbook(out)
+        wb.set_properties({"title": t["title"], "author": "Omar Mashharawi", "company": "mashharawi.com"})
+        f = lambda **k: wb.add_format({"font_name": "Arial", "font_size": 10, "valign": "vcenter", **k})
+        title = f(bold=True, font_size=13)
+        line = f(font_color="333333")
+        sec = f(bold=True, font_color="FFFFFF", bg_color="0A0A0A")
+        label = f(bold=True, border=1, border_color="D0D0D0", bg_color="F4F4F4", text_wrap=True)
+        inp = f(bg_color="FFF2B3", border=1, border_color="D0D0D0")
+        inp_c = f(bg_color="FFF2B3", border=1, border_color="D0D0D0", align="center")
+        inp_q = f(bg_color="FFF2B3", border=1, border_color="D0D0D0", align="center", num_format="#,##0.###")
+        inp_d = f(bg_color="FFF2B3", border=1, border_color="D0D0D0", align="center", num_format="yyyy-mm-dd")
+        head = f(bold=True, font_color="FFFFFF", bg_color="0A0A0A", align="center", text_wrap=True, border=1)
+        calc = f(bg_color="EFEFEF", border=1, border_color="D0D0D0", align="center", num_format="#,##0")
+        tot_l = f(bold=True, top=2)
+        tot_q = f(bold=True, top=2, align="center", num_format="#,##0.###")
+        tot_b = f(bold=True, top=2, align="center", num_format="#,##0")
+        note = f(text_wrap=True, font_color="222222", valign="top")
+        small = f(italic=True, font_color="555555")
+        ws = wb.add_worksheet(t["sheet"])
+        if t["rtl"]:
+            ws.right_to_left()
+        last_col = len(t["cols"]) - 1                      # I
+        ws.set_column(0, 0, 32)
+        ws.set_column(1, 2, 11)
+        ws.set_column(3, 4, 13)
+        ws.set_column(5, 6, 15)
+        ws.set_column(7, 7, 14)
+        ws.set_column(8, 8, 34)
+        ws.write("A1", t["title"], title)
+        ws.write("A2", t["how"], line)
+        r = 3                                              # 0-based row index
+
+        def section(name):
+            nonlocal r
+            ws.merge_range(r, 0, r, last_col, name, sec)
+            ws.set_row(r, 20)
+            r += 1
+
+        def fields(names, kinds=None):
+            nonlocal r
+            kinds = kinds or {}
+            for i, name in enumerate(names):
+                ws.write(r, 0, name, label)
+                kind = kinds.get(i)
+                fmt = inp_d if kind == "date" else inp
+                ws.merge_range(r, 1, r, 5, None, fmt)
+                if isinstance(kind, list):
+                    ws.data_validation(r, 1, r, 1, {"validate": "list", "source": kind, "error_type": "warning"})
+                elif kind == "date":
+                    ws.data_validation(r, 1, r, 1, {"validate": "date", "criteria": ">", "value": __import__("datetime").date(2020, 1, 1), "error_type": "warning"})
+                ws.set_row(r, 19)
+                r += 1
+            r += 1
+
+        section(t["customer"])
+        fields(t["fields_c"])
+        section(t["project"])
+        fields(t["fields_p"], {3: "date", 4: t["schedule"], 5: t["payment"], 6: t["yes_no"], 7: t["yes_no"]})
+        ws.set_row(r - 2, 38)                              # project notes: room to write
+
+        section(t["products"])
+        for i, c in enumerate(t["cols"]):
+            ws.write(r, i, c, head)
+        ws.set_row(r, 32)
+        r += 1
+        first = r
+        for k in range(RFQ_ROWS):
+            x = r + 1                                      # 1-based row number
+            ws.write_blank(r, 0, None, inp)
+            ws.write_blank(r, 1, None, inp_c)
+            ws.write_blank(r, 2, None, inp_c)
+            ws.write_blank(r, 3, None, inp_q)
+            ws.write_formula(r, 4, f'=IF(OR(B{x}="",D{x}="",NOT(ISNUMBER(B{x})),NOT(ISNUMBER(D{x}))),"",ROUNDUP(D{x}*1000/(0.006165*B{x}^2*12),0))', calc, "")
+            ws.write_blank(r, 5, None, inp_c)
+            ws.write_blank(r, 6, None, inp_c)
+            ws.write_blank(r, 7, None, inp_d)
+            ws.write_blank(r, 8, None, inp)
+            r += 1
+        a, b = first + 1, r                                # 1-based range
+        ws.data_validation(f"A{a}:A{b}", {"validate": "list", "source": t["types"], "error_type": "warning"})
+        ws.data_validation(f"B{a}:B{b}", {"validate": "list", "source": [str(d) for d in SIZES], "error_type": "warning"})
+        ws.data_validation(f"C{a}:C{b}", {"validate": "list", "source": GRADES, "error_type": "warning"})
+        ws.data_validation(f"D{a}:D{b}", {"validate": "decimal", "criteria": ">", "value": 0, "error_type": "warning"})
+        ws.data_validation(f"F{a}:G{b}", {"validate": "list", "source": t["yes_no"], "error_type": "warning"})
+        ws.data_validation(f"H{a}:H{b}", {"validate": "date", "criteria": ">", "value": __import__("datetime").date(2020, 1, 1), "error_type": "warning"})
+        ws.merge_range(r, 0, r, 2, t["total"], tot_l)
+        ws.write_formula(r, 3, f"=SUM(D{a}:D{b})", tot_q, 0)
+        ws.write_formula(r, 4, f"=SUM(E{a}:E{b})", tot_b, 0)
+        for cidx in range(5, last_col + 1):
+            ws.write_blank(r, cidx, None, tot_l)
+        r += 1
+        ws.write(r, 0, t["bars_note"], small)
+        r += 2
+
+        section(t["notes_head"])
+        for n in t["notes"]:
+            ws.merge_range(r, 0, r, last_col, n, note)
+            ws.set_row(r, 30 if len(n) > 140 else 18)
+            r += 1
+        r += 1
+        section(t["send_head"])
+        for s in t["send"]:
+            ws.merge_range(r, 0, r, last_col, s, f(bold=s is t["send"][0] or s is t["send"][1]))
+            r += 1
+
+        ws.set_landscape()
+        ws.set_paper(9)                                    # A4
+        ws.fit_to_pages(1, 0)
+        ws.set_margins(left=0.4, right=0.4, top=0.5, bottom=0.5)
+        ws.activate()
+        wb.close()
+        print("xlsx:", os.path.relpath(out, ROOT))
+
+
+# ---------------------------------------------------------------------------
+# Chinese weight table (rebar-weight-table-zh.pdf)
+#
+# Same page as the Arabic and English PDFs, drawn with ReportLab so it needs no
+# browser. Rows are the Al Rajhi Steel sizes, as on /zh/rebar-weight-table/.
+
+ZH_PDF = dict(
+    eyebrow="速查表 · 钢筋",
+    title="钢筋重量表",
+    lead=["Al Rajhi Steel（拉吉希钢铁）直条带肋钢筋：直径 10–32 毫米，12 米定尺，",
+          "ASTM A615 Grade 60 和 Grade 80。理论重量只取决于直径，两种牌号相同。"],
+    cols=["直径（毫米）", "每米重量（公斤）", "12 米单根（公斤）", "每吨根数", "截面积（平方毫米）"],
+    f_head="计算公式",
+    formula=["每米重量（公斤）= 0.006165 × d²", "或约 d² ÷ 162"],
+    f_note="按钢材密度 7,850 公斤/立方米计算。例：16 毫米：0.006165 × 16 × 16 = 1.578 公斤/米，12 米一根 = 18.94 公斤。",
+    n_head="说明",
+    note="以上为理论重量。实际重量在约定标准的允许偏差范围内，因此发票重量可能略有不同。请在合同中约定允许偏差和重量核对方式。",
+    links=[("钢筋重量表（含说明）", "mashharawi.com/zh/rebar-weight-table/"),
+           ("钢筋下料优化工具", "mashharawi.com/zh/rebar-cutting-optimizer/"),
+           ("沙特钢筋供应 · Al Rajhi Steel", "mashharawi.com/zh/rebar/")],
+    by="Omar Mashharawi · mashharawi.com",
+)
+
+
+def zh_table_rows():
+    rows = []
+    for d in SIZES:
+        m = KG_PER_M(d)
+        rows.append((str(d), f"{m:.3f}", f"{m * 12:.2f}", f"{1000 / (m * 12):.1f}", f"{math.pi * d * d / 4:.1f}"))
+    return rows
+
+
+def build_pdf_zh():
+    try:
+        from reportlab.pdfgen import canvas
+        from reportlab.lib.units import mm
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+    except ImportError:
+        sys.exit("reportlab is missing: python3 -m pip install reportlab")
+    fonts = os.environ.get("NOTO_SC_DIR")
+    if not fonts:
+        sys.exit("set NOTO_SC_DIR to the folder with NotoSansSC-Light/Regular/Medium/SemiBold.ttf")
+    for w in ("Light", "Regular", "Medium", "SemiBold"):
+        pdfmetrics.registerFont(TTFont(f"SC-{w}", os.path.join(fonts, f"NotoSansSC-{w}.ttf")))
+    t = ZH_PDF
+    out = os.path.join(OUT, "rebar-weight-table-zh.pdf")
+    W, H = 210 * mm, 297 * mm
+    L, R = 16 * mm, W - 16 * mm
+    c = canvas.Canvas(out, pagesize=(W, H), pageCompression=1)
+    c.setTitle(t["title"] + " · Al Rajhi Steel 规格")
+    c.setAuthor("Omar Mashharawi")
+    c.setSubject("钢筋理论重量表：每米重量、12 米单根重量、每吨根数")
+    c.setKeywords("钢筋重量表, 钢筋理论重量, ASTM A615, Grade 60, Grade 80, 沙特, Al Rajhi Steel")
+    c.setCreator("mashharawi.com")
+    grey = lambda v: c.setFillColorRGB(v, v, v)
+
+    def wrap(text, font, size, width):
+        # Break between Chinese characters, never inside a number or a Latin
+        # word, and never put closing punctuation at the start of a line.
+        import re
+        tokens = re.findall(r"[0-9A-Za-z.,/²×÷=+\-]+(?: [0-9A-Za-z.,/²×÷=+\-]+)*|.", text)
+        lines, cur = [], ""
+        for tok in tokens:
+            if pdfmetrics.stringWidth(cur + tok, font, size) > width and cur.strip() and tok not in "，。、；：）":
+                lines.append(cur.rstrip())
+                cur = tok.lstrip()
+            else:
+                cur += tok
+        return lines + ([cur] if cur else [])
+
+    # black band
+    band = 62 * mm
+    grey(0.04)
+    c.rect(0, H - band, W, band, stroke=0, fill=1)
+    y = H - 20 * mm
+    grey(0.74)
+    c.setFont("SC-Medium", 9)
+    c.drawString(L, y, t["eyebrow"])
+    y -= 15 * mm
+    c.setFillColorRGB(1, 1, 1)
+    c.setFont("SC-Medium", 28)
+    c.drawString(L, y, t["title"])
+    y -= 10 * mm
+    grey(0.84)
+    c.setFont("SC-Light", 10.5)
+    for ln in t["lead"]:
+        c.drawString(L, y, ln)
+        y -= 6.2 * mm
+
+    # table
+    y = H - band - 13 * mm
+    widths = [0.17, 0.22, 0.22, 0.17, 0.22]
+    xs, x = [], L
+    for wpart in widths:
+        xs.append((x, x + wpart * (R - L)))
+        x += wpart * (R - L)
+    grey(0.2)
+    c.setFont("SC-Medium", 9)
+    for (a, b), h in zip(xs, t["cols"]):
+        c.drawCentredString((a + b) / 2, y, h)
+    y -= 4 * mm
+    c.setLineWidth(1.5)
+    c.setStrokeColorRGB(0.04, 0.04, 0.04)
+    c.line(L, y, R, y)
+    row_h = 11.5 * mm
+    c.setLineWidth(0.5)
+    c.setStrokeColorRGB(0.82, 0.82, 0.82)
+    for i, r in enumerate(zh_table_rows()):
+        top = y - i * row_h
+        if i % 2 == 1:
+            grey(0.957)
+            c.rect(L, top - row_h, R - L, row_h, stroke=0, fill=1)
+        grey(0.04)
+        for j, ((a, b), v) in enumerate(zip(xs, r)):
+            c.setFont("SC-SemiBold" if j == 0 else "SC-Regular", 12)
+            c.drawCentredString((a + b) / 2, top - row_h / 2 - 1.5 * mm, v)
+        c.line(L, top - row_h, R, top - row_h)
+    y -= len(SIZES) * row_h + 12 * mm
+
+    # formula and note, two columns
+    colw = (R - L - 8 * mm) / 2
+    for k, (head, x0) in enumerate(((t["f_head"], L), (t["n_head"], L + colw + 8 * mm))):
+        yy = y
+        grey(0.33)
+        c.setFont("SC-Medium", 9)
+        c.drawString(x0, yy, head)
+        yy -= 7 * mm
+        if k == 0:
+            grey(0.04)
+            c.setFont("SC-Medium", 11.5)
+            for ln in t["formula"]:
+                c.drawString(x0, yy, ln)
+                yy -= 6.5 * mm
+            yy -= 1 * mm
+            body = t["f_note"]
+        else:
+            body = t["note"]
+        grey(0.1)
+        c.setFont("SC-Light", 9.5)
+        for ln in wrap(body, "SC-Light", 9.5, colw):
+            c.drawString(x0, yy, ln)
+            yy -= 5.4 * mm
+
+    # footer
+    fy = 34 * mm
+    c.setLineWidth(1.5)
+    c.setStrokeColorRGB(0.04, 0.04, 0.04)
+    c.line(L, fy, R, fy)
+    yy = fy - 7 * mm
+    for name, url in t["links"]:
+        grey(0.04)
+        c.setFont("SC-Medium", 8.5)
+        c.drawString(L, yy, name)
+        nx = L + pdfmetrics.stringWidth(name, "SC-Medium", 8.5) + 3 * mm
+        grey(0.27)
+        c.setFont("SC-Light", 8.5)
+        c.drawString(nx, yy, url)
+        c.linkURL("https://" + url, (nx, yy - 1.5 * mm, nx + pdfmetrics.stringWidth(url, "SC-Light", 8.5), yy + 3.5 * mm))
+        yy -= 5.2 * mm
+    grey(0.04)
+    c.setFont("SC-Medium", 9)
+    c.drawRightString(R, fy - 7 * mm - 2 * 5.2 * mm, t["by"])
+    c.showPage()
+    c.save()
+    print("pdf:", os.path.relpath(out, ROOT))
+
+
 if __name__ == "__main__":
-    # "pdf", "xlsx" or "template" builds only that kind; no argument builds all.
+    # "pdf", "pdf-zh", "xlsx", "template" or "rfq" builds only that kind; no argument builds all.
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
     os.makedirs(OUT, exist_ok=True)
     if what in ("all", "pdf"):
@@ -475,3 +890,7 @@ if __name__ == "__main__":
         build_xlsx()
     if what in ("all", "template"):
         build_templates()
+    if what in ("all", "rfq"):
+        build_rfq()
+    if what in ("all", "pdf-zh"):
+        build_pdf_zh()
