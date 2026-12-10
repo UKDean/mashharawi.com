@@ -39,3 +39,5 @@ I built [KAVRO](/kavro/) for exactly this. It reads a QR code from your camera o
 KAVRO is available now on Windows, and an iPhone version is coming. It does not yet check links against an online reputation list, so when it finds no warning signs it says the link is *not checked*, not that it is safe. That honest answer is the point: the habit of looking before you open protects you more than any single tool.
 
 [See how KAVRO works →](/kavro/)
+
+Read next: [QR code scams (quishing): 7 common tricks and how to spot them](/writing/qr-code-scams-quishing/).
