@@ -98,6 +98,7 @@ For Chinese contractors working in Saudi Arabia: rebar supply, cutting to a bar 
 
 - [Home and profile](https://mashharawi.com/): background, experience, skills, projects and contact
 - [About](https://mashharawi.com/about/): who writes the site, career in steel since 2008, how the content is written ([Arabic](https://mashharawi.com/ar/about/))
+- [Research](https://mashharawi.com/research/): published review papers on reinforcing steel, with summaries, PDFs and DOIs ([Arabic](https://mashharawi.com/ar/research/))
 - [Research: Grade 80 vs Grade 60 rebar](https://mashharawi.com/research/grade-80-vs-grade-60/): summary of a review paper on when Grade 80 bars save weight and cost compared with Grade 60 under ACI 318-19, with notes for Saudi SBC 304 practice; preprint on Zenodo, DOI 10.5281/zenodo.25074537 ([Arabic](https://mashharawi.com/ar/research/grade-80-vs-grade-60/))
 
 ## Contact
