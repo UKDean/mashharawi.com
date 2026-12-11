@@ -46,6 +46,9 @@ PAIRS = [
     ("/kavro/cookies/", "/ar/kavro/cookies/", "0.3", "0.3"),
     ("/kavro/disclaimer/", "/ar/kavro/disclaimer/", "0.3", "0.3"),
     ("/about/", "/ar/about/", "0.7", "0.6"),
+    # Research summary pages: hand-written, in the sitemap, kept out of feed.xml
+    # (feed.xml is built from notes/*.md only) so Zapier does not post them.
+    ("/research/grade-80-vs-grade-60/", "/ar/research/grade-80-vs-grade-60/", "0.8", "0.7"),
     ("/contact/", "/ar/contact/", "0.5", "0.4"),
     ("/privacy/", "/ar/privacy/", "0.3", "0.3"),
 ]
