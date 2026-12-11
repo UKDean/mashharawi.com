@@ -48,6 +48,7 @@ PAIRS = [
     ("/about/", "/ar/about/", "0.7", "0.6"),
     # Research summary pages: hand-written, in the sitemap, kept out of feed.xml
     # (feed.xml is built from notes/*.md only) so Zapier does not post them.
+    ("/research/", "/ar/research/", "0.6", "0.5"),
     ("/research/grade-80-vs-grade-60/", "/ar/research/grade-80-vs-grade-60/", "0.8", "0.7"),
     ("/contact/", "/ar/contact/", "0.5", "0.4"),
     ("/privacy/", "/ar/privacy/", "0.3", "0.3"),
@@ -203,11 +204,13 @@ def shell(lang, d, title, desc, canon, body, head="", robots=None, fonts=None, o
     more = "كل المقالات ←" if lang == "ar" else "All writing &rarr;"
     if lang == "ar":
         items = [("نبذة", "/ar/about/", ""), ("الخبرة", "/ar/#experience", ""), ("الأدوات", "/ar/tools/", ""),
-                 ("المقالات", "/ar/writing/", ' aria-current="page"'), ("تواصل", "/ar/contact/", "")]
+                 ("المقالات", "/ar/writing/", ' aria-current="page"'), ("أبحاث", "/ar/research/", ""),
+                 ("تواصل", "/ar/contact/", "")]
         lang_link = '<a href="/" hreflang="en" lang="en" class="c-header__lang">English</a>'
     else:
         items = [("About", "/about/", ""), ("Experience", "/#experience", ""), ("Tools", "/tools/", ""),
-                 ("Writing", "/writing/", ' aria-current="page"'), ("Contact", "/contact/", "")]
+                 ("Writing", "/writing/", ' aria-current="page"'), ("Research", "/research/", ""),
+                 ("Contact", "/contact/", "")]
         lang_link = '<a href="/ar/" hreflang="ar" lang="ar" class="c-header__lang">العربية</a>'
     nav = "\n    ".join('<a href="' + h + '"' + c + '>' + t + '</a>' for t, h, c in items) + "\n    " + lang_link + "\n    " + '<a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" class="c-header__lang">中文</a>'
     rob = '<meta name="robots" content="' + robots + '">' if robots else ""
@@ -229,7 +232,7 @@ def shell(lang, d, title, desc, canon, body, head="", robots=None, fonts=None, o
 <meta property="og:image" content="{og_image or (SITE + '/og-noir' + ('-ar' if lang == 'ar' else '') + '.jpg')}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="{AUTHOR} notes" href="{SITE}/feed.xml">
-<link rel="stylesheet" href="/assets/site.css?v=20261120b">
+<link rel="stylesheet" href="/assets/site.css?v=20261211">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {f}
